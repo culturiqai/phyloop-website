@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PL-WP-001 | Solver-Backed Effective-Dimension Discovery</title>
+    <style>
+       @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+     
+       :root{
+         --ink:#001038;          /* deep navy (cover)            */
+         --ink-2:#0a1b44;        /* navy panel                   */
+         --paper:#f5f7fc;        /* cool off-white (interior)    */
+         --paper-2:#eaf0fb;      /* slightly deeper cool paper   */
+         --text:#0d1830;         /* navy body text               */
+         --muted:#5d6b8a;        /* cool muted blue-grey         */
+         --line:#cdd8ee;         /* hairline on paper            */
+         --line-soft:#dde6f6;
+         --accent:#0048f0;       /* electric phyloop blue        */
+         --accent-2:#0033b0;     /* deeper blue                  */
+         --cream:#eef3fe;        /* text on dark                 */
+         --cream-dim:#9fb0d6;    /* muted text on dark           */
+       }
+     
+       *{ box-sizing:border-box; }
+       html,body{ margin:0; }
+       body{
+         background:#c2cce0;
+         background-image:
+           radial-gradient(60% 50% at 50% -10%, #dde5f5, transparent 60%);
+         font-family:"Open Sans", Helvetica, Arial, sans-serif;
+         color:var(--text);
+         -webkit-font-smoothing:antialiased;
+         padding:32px 16px 64px;
+       }
+     
+       /* ---------- usage note (screen only) ---------- */
+       .howto{
+         max-width:210mm; margin:0 auto 26px; background:var(--ink);
+         color:var(--cream); border-radius:4px; padding:20px 24px;
+         font-family:"IBM Plex Mono", monospace; font-size:12px; line-height:1.7;
+         box-shadow:0 18px 44px rgba(0,0,0,.28);
+       }
+       .howto b{ color:var(--accent); font-weight:600; letter-spacing:.06em; }
+       .howto span{ color:var(--cream-dim); }
+       .howto code{ color:var(--cream); background:rgba(255,255,255,.08);
+         padding:1px 6px; border-radius:3px; }
+     
+       /* ---------- sheet model ---------- */
+       .page{
+         width:210mm; min-height:297mm; margin:0 auto 26px; position:relative;
+         background:var(--paper); padding:26mm 24mm 24mm; overflow:hidden;
+         box-shadow:0 22px 60px rgba(40,28,14,.30);
+       }
+       .page--num{ counter-increment:folio; }
+     
+       /* faint paper grain on interior pages */
+       .page:not(.cover)::before{
+         content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+         background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/></svg>");
+         mix-blend-mode:multiply;
+       }
+     
+       /* =======================================================
+          COVER
+          ======================================================= */
+       .cover{
+         background:var(--ink); color:var(--cream); padding:0;
+         display:flex; flex-direction:column;
+       }
+       .cover .stage{
+         position:relative; flex:1; display:flex; flex-direction:column;
+         padding:24mm 22mm; z-index:2;
+       }
+       /* layered atmosphere */
+       .cover::before{
+         content:""; position:absolute; inset:0; z-index:0;
+         background-image:
+           radial-gradient(120% 75% at 78% 14%, rgba(0,72,240,.30), transparent 55%),
+           radial-gradient(90% 60% at 8% 100%, rgba(0,51,176,.24), transparent 55%),
+           linear-gradient(rgba(255,255,255,.038) 1px, transparent 1px),
+           linear-gradient(90deg, rgba(255,255,255,.038) 1px, transparent 1px);
+         background-size:auto,auto,34px 34px,34px 34px;
+       }
+       .cover::after{ /* grain */
+         content:""; position:absolute; inset:0; z-index:1; opacity:.5; pointer-events:none;
+         background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/></svg>");
+         mix-blend-mode:overlay;
+       }
+       /* registration corner marks */
+       .reg{ position:absolute; width:20px; height:20px; z-index:3; opacity:.55; }
+       .reg::before,.reg::after{ content:""; position:absolute; background:var(--accent); }
+       .reg::before{ left:9px; top:0; width:1px; height:20px; }
+       .reg::after{ top:9px; left:0; width:20px; height:1px; }
+       .reg.tl{ top:14mm; left:14mm; } .reg.tr{ top:14mm; right:14mm; }
+       .reg.bl{ bottom:14mm; left:14mm; } .reg.br{ bottom:14mm; right:14mm; }
+     
+       .c-top{ display:flex; justify-content:space-between; align-items:flex-start; }
+       .wordmark{ display:flex; align-items:baseline; gap:12px; }
+       .wordmark .mark{
+         font-family:"Space Grotesk", sans-serif; font-size:30px; font-weight:500;
+         letter-spacing:.02em; line-height:1; color:var(--cream);
+       }
+       .wordmark .mark b{ color:var(--accent); font-weight:500; }
+       .wordmark .sub{
+         font-family:"IBM Plex Mono", monospace; font-size:9.5px; letter-spacing:.22em;
+         text-transform:uppercase; color:var(--cream-dim); padding-bottom:3px;
+       }
+       .doc-tag{
+         font-family:"IBM Plex Mono", monospace; font-size:10px; letter-spacing:.2em;
+         text-transform:uppercase; color:var(--cream-dim); text-align:right; line-height:1.9;
+       }
+       .doc-tag b{ color:var(--accent); font-weight:500; }
+     
+       /* big faint glyph watermark */
+       .glyph{
+         position:absolute; right:-4mm; top:42%; transform:translateY(-50%);
+         font-family:"Space Grotesk", sans-serif; font-size:340px; line-height:.7; z-index:0;
+         color:rgba(238,243,254,.05); user-select:none;
+       }
+     
+       .c-mid{ margin-top:auto; position:relative; z-index:2; }
+       .eyebrow{
+         display:inline-flex; align-items:center; gap:12px;
+         font-family:"IBM Plex Mono", monospace; font-size:10.5px; letter-spacing:.28em;
+         text-transform:uppercase; color:var(--accent); margin-bottom:22px;
+       }
+       .eyebrow::before{ content:""; width:42px; height:1px; background:var(--accent); }
+       .title{
+         font-family:"Space Grotesk", sans-serif; font-weight:400; color:var(--cream);
+         font-size:62px; line-height:1.02; letter-spacing:-.015em; margin:0;
+         max-width:15ch;
+       }
+       .title em{ font-style:normal; font-weight:500; color:#8fb4ff; }
+       .subtitle{
+         font-family:"Open Sans", sans-serif; font-size:16px; line-height:1.55; font-weight:300;
+         color:var(--cream-dim); margin:22px 0 0; max-width:46ch;
+       }
+     
+       .c-foot{
+         position:relative; z-index:2; margin-top:34px; padding-top:18px;
+         border-top:1px solid rgba(238,243,254,.16);
+         display:grid; grid-template-columns:repeat(4,1fr); gap:18px;
+       }
+       .meta-k{ font-family:"IBM Plex Mono", monospace; font-size:8.5px; letter-spacing:.2em;
+         text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
+       .meta-v{ font-family:"Open Sans", sans-serif; font-size:13px; color:var(--cream); line-height:1.4; }
+       .meta-v.mono{ font-family:"IBM Plex Mono", monospace; font-size:11px; color:var(--cream-dim); }
+     
+       /* =======================================================
+          INTERIOR — running head / foot
+          ======================================================= */
+       .rhead{
+         display:flex; justify-content:space-between; align-items:center;
+         font-family:"IBM Plex Mono", monospace; font-size:9px; letter-spacing:.18em;
+         text-transform:uppercase; color:var(--muted);
+         padding-bottom:10px; margin-bottom:30px; border-bottom:1px solid var(--line);
+         position:relative; z-index:2;
+       }
+       .rhead .dot{ color:var(--accent); }
+       .rfoot{
+         position:absolute; left:24mm; right:24mm; bottom:16mm;
+         display:flex; justify-content:space-between; align-items:center;
+         font-family:"IBM Plex Mono", monospace; font-size:9px; letter-spacing:.16em;
+         text-transform:uppercase; color:var(--muted);
+         padding-top:9px; border-top:1px solid var(--line); z-index:2;
+       }
+       .rfoot .folio::after{ content:counter(folio,decimal-leading-zero); color:var(--accent); }
+       .content{ position:relative; z-index:2; }
+     
+       /* =======================================================
+          TYPOGRAPHY — interior content
+          ======================================================= */
+       h2.sec{
+         font-family:"Space Grotesk", sans-serif; font-weight:500; font-size:30px;
+         line-height:1.1; letter-spacing:-.01em; color:var(--text);
+         margin:0 0 4px; display:flex; align-items:baseline; gap:16px;
+       }
+       h2.sec .num{
+         font-family:"IBM Plex Mono", monospace; font-size:13px; font-weight:600;
+         color:var(--accent); letter-spacing:.05em; flex:none;
+         transform:translateY(-6px);
+       }
+       .sec-rule{ height:2px; width:54px; background:var(--accent); margin:14px 0 22px; }
+     
+       h3.sub{
+         font-family:"IBM Plex Mono", monospace; font-size:11px; font-weight:600;
+         letter-spacing:.16em; text-transform:uppercase; color:var(--accent-2);
+         margin:26px 0 10px;
+       }
+     
+       p{ font-size:11.6pt; line-height:1.62; margin:0 0 13px; color:var(--text);
+          text-align:justify; hyphens:auto; }
+       p.lead{ font-size:13pt; line-height:1.55; color:#26324f; font-weight:300; }
+     
+       /* drop cap */
+       .dropcap::first-letter{
+         font-family:"Space Grotesk", sans-serif; float:left; font-size:64px; line-height:.78;
+         font-weight:500; color:var(--accent); padding:6px 10px 0 0; margin-top:4px;
+       }
+     
+       ul.tick{ list-style:none; padding:0; margin:6px 0 16px; }
+       ul.tick li{ position:relative; padding-left:24px; margin-bottom:9px;
+         font-size:11.4pt; line-height:1.55; }
+       ul.tick li::before{ content:"→"; position:absolute; left:0; top:1px;
+         font-family:"IBM Plex Mono", monospace; color:var(--accent); font-size:12px; }
+     
+       /* pull quote */
+       .pull{
+         margin:24px 0; padding:4px 0 4px 26px; border-left:3px solid var(--accent);
+       }
+       .pull p{ font-family:"Space Grotesk", sans-serif; font-size:19px; line-height:1.4;
+         font-weight:300; font-style:normal; color:#26324f; text-align:left; margin:0;
+         letter-spacing:-.01em; }
+       .pull cite{ display:block; margin-top:10px; font-family:"IBM Plex Mono", monospace;
+         font-size:9.5px; letter-spacing:.16em; text-transform:uppercase;
+         color:var(--muted); font-style:normal; }
+     
+       /* callout / sidebar */
+       .callout{
+         background:var(--paper-2); border:1px solid var(--line);
+         border-left:3px solid var(--accent); border-radius:3px;
+         padding:16px 18px; margin:22px 0;
+       }
+       .callout .tag{ font-family:"IBM Plex Mono", monospace; font-size:9px;
+         letter-spacing:.2em; text-transform:uppercase; color:var(--accent); display:block;
+         margin-bottom:7px; }
+       .callout p{ margin:0; font-size:10.8pt; line-height:1.55; text-align:left; }
+     
+       /* equation block */
+       .eq{
+         background:var(--ink); color:var(--cream); border-radius:4px;
+         padding:24px 22px; margin:22px 0; position:relative; overflow:hidden;
+       }
+       .eq::after{ content:"EQ"; position:absolute; right:14px; top:10px;
+         font-family:"IBM Plex Mono", monospace; font-size:9px; letter-spacing:.2em;
+         color:rgba(238,243,254,.3); }
+       .eq .expr{ font-family:"Open Sans", sans-serif; font-size:19px; text-align:center;
+         line-height:1.8; color:#eef3fe; }
+       .eq .expr i{ color:#8fb4ff; }
+       .eq .num{ float:right; font-family:"IBM Plex Mono", monospace; font-size:11px;
+         color:var(--accent); }
+       .eq sub,.eq sup{ font-size:.62em; }
+     
+       /* figure */
+       figure{ margin:24px 0; }
+       .figbox{
+         background:var(--paper-2); border:1px solid var(--line); border-radius:4px;
+         padding:22px; display:flex; justify-content:center; align-items:center;
+       }
+       figcaption{ margin-top:10px; font-family:"IBM Plex Mono", monospace; font-size:9.5px;
+         line-height:1.6; letter-spacing:.04em; color:var(--muted); }
+       figcaption b{ color:var(--accent); font-weight:600; letter-spacing:.12em; }
+     
+       /* table */
+       table.data{ width:100%; border-collapse:collapse; margin:20px 0; font-size:10.6pt; }
+       table.data caption{ text-align:left; font-family:"IBM Plex Mono", monospace;
+         font-size:9.5px; letter-spacing:.04em; color:var(--muted); margin-bottom:8px; }
+       table.data caption b{ color:var(--accent); }
+       table.data th{ text-align:left; font-family:"IBM Plex Mono", monospace;
+         font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-2);
+         border-bottom:2px solid var(--accent); padding:8px 10px; }
+       table.data td{ padding:8px 10px; border-bottom:1px solid var(--line-soft);
+         font-variant-numeric:tabular-nums; }
+       table.data tr:last-child td{ border-bottom:1px solid var(--line); }
+       table.data td.n{ font-family:"IBM Plex Mono", monospace; }
+     
+       /* =======================================================
+          ABSTRACT PAGE
+          ======================================================= */
+       .doc-head{ margin-bottom:32px; }
+       .doc-head .kicker{ font-family:"IBM Plex Mono", monospace; font-size:10px;
+         letter-spacing:.24em; text-transform:uppercase; color:var(--accent);
+         margin-bottom:14px; }
+       .doc-head h1{ font-family:"Space Grotesk", sans-serif; font-weight:400; font-size:32px;
+         line-height:1.18; letter-spacing:-.01em; margin:0 0 14px; color:var(--text); }
+       .authors{ font-family:"Open Sans", sans-serif; font-size:13.5px; color:#26324f; line-height:1.6; }
+       .authors sup{ color:var(--accent); font-family:"IBM Plex Mono", monospace; font-size:8px; }
+       .affil{ font-family:"IBM Plex Mono", monospace; font-size:9px; letter-spacing:.04em;
+         color:var(--muted); line-height:1.8; margin-top:8px; }
+     
+       .abs-grid{ display:grid; grid-template-columns:1fr; gap:0; }
+       .abs-label{ font-family:"IBM Plex Mono", monospace; font-size:10px; letter-spacing:.2em;
+         text-transform:uppercase; color:var(--accent); border-top:2px solid var(--accent);
+         padding-top:10px; margin:26px 0 12px; }
+       .keywords{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+       .keywords span{ font-family:"IBM Plex Mono", monospace; font-size:9.5px; letter-spacing:.06em;
+         color:var(--text); background:var(--paper-2); border:1px solid var(--line);
+         padding:4px 10px; border-radius:20px; }
+     
+       /* =======================================================
+          TABLE OF CONTENTS
+          ======================================================= */
+       .toc{ margin-top:6px; }
+       .toc-row{ display:flex; align-items:baseline; gap:14px; padding:11px 0;
+         border-bottom:1px solid var(--line-soft); }
+       .toc-row .tn{ font-family:"IBM Plex Mono", monospace; font-size:11px; font-weight:600;
+         color:var(--accent); width:34px; flex:none; }
+       .toc-row .tt{ font-family:"Open Sans", sans-serif; font-size:14px; color:var(--text); }
+       .toc-row .tt small{ display:block; font-size:10.5px; color:var(--muted);
+         font-family:"IBM Plex Mono", monospace; letter-spacing:.04em; margin-top:2px; }
+       .toc-row .dots{ flex:1; border-bottom:1px dotted var(--line); transform:translateY(-4px); }
+       .toc-row .tp{ font-family:"IBM Plex Mono", monospace; font-size:11px; color:var(--muted); }
+     
+       /* references */
+       ol.refs{ counter-reset:ref; list-style:none; padding:0; margin:8px 0; }
+       ol.refs li{ counter-increment:ref; position:relative; padding-left:34px;
+         margin-bottom:13px; font-size:10.4pt; line-height:1.5; color:#26324f; text-align:left; }
+       ol.refs li::before{ content:"["counter(ref)"]"; position:absolute; left:0; top:0;
+         font-family:"IBM Plex Mono", monospace; font-size:10px; color:var(--accent); }
+       ol.refs li i{ color:var(--text); }
+     
+       /* colophon (back) */
+       .colophon{ background:var(--ink); color:var(--cream); padding:0; display:flex;
+         flex-direction:column; }
+       .colophon .stage{ position:relative; z-index:2; flex:1; display:flex; flex-direction:column;
+         padding:26mm 24mm; }
+       .colophon::before{ content:""; position:absolute; inset:0; z-index:0;
+         background-image:
+           radial-gradient(90% 60% at 20% 12%, rgba(0,72,240,.22), transparent 55%),
+           linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+           linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+         background-size:auto,34px 34px,34px 34px; }
+       .col-grid{ display:grid; grid-template-columns:1fr 1fr; gap:30px 24px; margin-top:40px; }
+       .col-grid .meta-v{ font-size:12px; }
+       .col-note{ margin-top:auto; padding-top:20px; border-top:1px solid rgba(238,243,254,.16);
+         font-family:"Open Sans", sans-serif; font-size:11px; line-height:1.6; color:var(--cream-dim); }
+     
+       /* =======================================================
+          PRINT
+          ======================================================= */
+       @page{ size:A4; margin:0; }
+       @media print{
+         body{ background:#fff; padding:0; }
+         .howto{ display:none; }
+         .page{ box-shadow:none; margin:0; break-after:page; }
+         .page:last-child{ break-after:auto; }
+         *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+       }
+     
+
+      body{ counter-reset:folio; }
+      .wordmark .mark{ letter-spacing:.01em; }
+      .cover .wordmark, .colophon .wordmark{
+        flex-direction:column; align-items:center; gap:8px;
+      }
+      .cover .wordmark .sub, .colophon .wordmark .sub{
+        display:block; padding-bottom:0; text-align:center; line-height:1.35;
+      }
+      .title{ max-width:16ch; font-size:58px; }
+      .subtitle{ max-width:50ch; }
+      .content.compact p, .compact p{ font-size:10.8pt; line-height:1.50; }
+      .content.compact .lead{ font-size:12.1pt; line-height:1.45; }
+      .figbox{ padding:12px; }
+      .figbox img{ max-width:100%; max-height:142mm; width:auto; height:auto; display:block; object-fit:contain; }
+      figure.tight{ margin:14px 0; }
+      figure.tight .figbox img{ max-height:102mm; }
+      figure.short .figbox img{ max-height:74mm; }
+      .figure-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
+      .figure-grid figure{ margin:0; }
+      .figure-grid .figbox{ min-height:72mm; padding:8px; }
+      .figure-grid .figbox img{ max-height:68mm; }
+      .figure-grid figcaption{ font-size:8.4px; line-height:1.35; }
+      .metric-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0; }
+      .metric{
+        background:var(--paper-2); border:1px solid var(--line); border-radius:4px;
+        padding:12px 12px 10px;
+      }
+      .metric .k{ font-family:"IBM Plex Mono", monospace; font-size:8.2px; letter-spacing:.15em;
+        text-transform:uppercase; color:var(--accent-2); margin-bottom:6px; }
+      .metric .v{ font-family:"Space Grotesk", sans-serif; font-size:26px; line-height:1; color:var(--text); }
+      .metric .s{ font-size:9.2px; line-height:1.35; color:var(--muted); margin-top:5px; }
+      .note{
+        font-family:"IBM Plex Mono", monospace; font-size:9px; line-height:1.55;
+        color:var(--muted); border-top:1px solid var(--line); padding-top:10px; margin-top:14px;
+      }
+      table.data.compact{ font-size:9.35pt; margin:12px 0 16px; }
+      table.data.compact th{ font-size:7.8px; padding:6px 7px; }
+      table.data.compact td{ padding:5px 7px; }
+      .plain-list{ margin:8px 0 18px; padding-left:19px; }
+      .plain-list li{ font-size:10.8pt; line-height:1.47; margin:0 0 7px; }
+      .claim-box{
+        background:var(--ink); color:var(--cream); border-radius:4px; padding:18px 20px; margin:18px 0;
+      }
+      .claim-box p{ color:var(--cream); text-align:left; margin:0 0 10px; }
+      .claim-box p:last-child{ margin-bottom:0; }
+      .claim-box b{ color:#8fb4ff; }
+      .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+      .two-col p{ text-align:left; }
+      .toc-row{ padding:9px 0; }
+      a{ color:var(--accent-2); text-decoration:none; }
+
+      /* Phyloop wordmark logo */
+      .brand-logo{ height:34px; width:auto; display:block; }
+      /* On the dark navy cover/colophon, lift the navy letterforms to light */
+      .cover .brand-logo, .colophon .brand-logo{
+        height:42px;
+        opacity:.98;
+      }
+      .cover .wordmark, .colophon .wordmark{ align-items:center; }
+    
+    </style>
+  </head>
+  <body>
+    
+    <section class="page cover">
+      <span class="reg tl"></span><span class="reg tr"></span>
+      <span class="reg bl"></span><span class="reg br"></span>
+      <div class="glyph">∞</div>
+      <div class="stage">
+        <div class="c-top">
+          <div class="wordmark">
+            <img class="brand-logo" src="data:image/png;base64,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" alt="Phyloop">
+            <span class="sub">Phyloop Research</span>
+          </div>
+          <div class="doc-tag">
+            Whitepaper&nbsp;·&nbsp;<b>No.&nbsp;001</b><br>
+            Solver-backed evidence
+          </div>
+        </div>
+        <div class="c-mid">
+          <span class="eyebrow">Workflow validation whitepaper</span>
+          <h1 class="title">Solver-Backed Effective-Dimension Discovery</h1>
+          <p class="subtitle">A 50D OpenFOAM/CalculiX validation for liquid-cooled power electronics,
+          showing how sensitivity analysis can focus solver budget before training physics-AI
+          surrogates.</p>
+        </div>
+        <div class="c-foot">
+          <div><div class="meta-k">Document type</div>
+            <div class="meta-v">Technical whitepaper<br>solver-backed validation</div></div>
+          <div><div class="meta-k">Published</div>
+            <div class="meta-v mono">2026-06-02</div></div>
+          <div><div class="meta-k">Version</div>
+            <div class="meta-v mono">v1.0</div></div>
+          <div><div class="meta-k">Reference</div>
+            <div class="meta-v mono">PL-WP-001</div></div>
+        </div>
+      </div>
+    </section>
+    
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>Abstract</span>
+      </div>
+      <div class="content compact">
+        <div class="doc-head">
+          <div class="kicker">Whitepaper No. 001</div>
+          <h1>Solver-Backed Effective-Dimension Discovery for Multiphysics AI Workflows</h1>
+          <div class="authors">Prepared by Aditya Tiwari</div>
+          <div class="affil">
+            Phyloop Research · legal entity: Phyloop Technologies Private Limited<br>
+            Scope: liquid-cooled power electronics · solvers: OpenFOAM and CalculiX · run date: 2 June 2026
+          </div>
+        </div>
+
+        <div class="abs-label">Abstract</div>
+        <p class="lead">This whitepaper reports a solver-backed validation of a sensitivity-driven
+        workflow for a 50-parameter liquid-cooled power electronics design space. The objective
+        is practical: identify which parameters matter for each KPI before spending a large
+        solver budget on physics-AI training data.</p>
+        <p>The workflow executed 1,574 real solver calls through an OpenFOAM/CalculiX solver interface:
+        510 Morris screening calls, 600 reduced-space Latin-hypercube calls, and 464 direct
+        active-set audit calls. Morris selected a 27-parameter active union from the original
+        50D schema. Within that active union, KPI-specific 90% total-order effective dimensions
+        ranged from 4D to 9D. Sobol confidence half-widths are reported for the sensitivity
+        indices; the direct audit rankings are therefore interpreted as screening evidence,
+        not final statistical ranking.</p>
+        <p>A radial-basis-function kernel-ridge surrogate trained on solver outputs achieved a
+        minimum holdout rank correlation of 0.792 across the reported KPIs. A direct active-set
+        Sobol audit recovered at least three of the top five drivers for every KPI and five of
+        five for the primary thermal KPIs, fatigue risk, and mass.</p>
+
+        <div class="abs-label">Keywords</div>
+        <div class="keywords">
+          <span>multiphysics AI</span><span>OpenFOAM</span><span>CalculiX</span>
+          <span>Morris screening</span><span>Sobol indices</span><span>effective dimension</span>
+          <span>surrogate modeling</span><span>solver budget</span>
+        </div>
+
+        <div class="callout">
+          <span class="tag">Claim boundary</span>
+          <p>This is a solver-backed workflow validation. It is not a claim that a production
+          cold-plate geometry has been fully optimized. The 26,624-call full 50D Sobol design
+          is a reference design size used to show scale; it was not executed.</p>
+        </div>
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>Contents</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">--</span>Contents</h2>
+        <div class="sec-rule"></div>
+        <div class="toc">
+          <div class="toc-row"><span class="tn">01</span><span class="tt">Executive Position<small>What the result does and does not prove</small></span><span class="dots"></span><span class="tp">04</span></div>
+          <div class="toc-row"><span class="tn">02</span><span class="tt">Problem Definition<small>50D design space, KPIs, and solver stack</small></span><span class="dots"></span><span class="tp">05</span></div>
+          <div class="toc-row"><span class="tn">03</span><span class="tt">Workflow<small>Morris, reduced LHS, surrogate Sobol, direct audit</small></span><span class="dots"></span><span class="tp">07</span></div>
+          <div class="toc-row"><span class="tn">04</span><span class="tt">Scientific Results<small>Active union, effective dimensions, validation metrics</small></span><span class="dots"></span><span class="tp">10</span></div>
+          <div class="toc-row"><span class="tn">05</span><span class="tt">Driver Evidence<small>Thermal, hydraulic, stress, reliability, manufacturability</small></span><span class="dots"></span><span class="tp">14</span></div>
+          <div class="toc-row"><span class="tn">06</span><span class="tt">Interpretation<small>Industrial meaning and limits</small></span><span class="dots"></span><span class="tp">18</span></div>
+          <div class="toc-row"><span class="tn">07</span><span class="tt">Reproducibility<small>Evidence pack and references</small></span><span class="dots"></span><span class="tp">20</span></div>
+        </div>
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>01 -- Executive position</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">01</span>Executive Position</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The result is useful because it answers a practical question that appears
+        before any serious physics-AI model is trained: which parts of a high-dimensional
+        industrial design space deserve solver budget?</p>
+        <p>The workflow keeps the full 50D schema available, then uses solver-backed sensitivity
+        analysis to find a shared active union and KPI-specific effective dimensions. The final
+        claim is deliberately narrow: the method reduced the operating design space for this
+        validation problem from 50D to a 27D active union, with individual KPIs needing 4D to 9D
+        to capture 90% of total-order sensitivity inside that union.</p>
+        <div class="metric-grid">
+          <div class="metric"><div class="k">Original design space</div><div class="v">50D</div><div class="s">Geometry, materials, loads, boundary conditions, operating states, manufacturing, reliability.</div></div>
+          <div class="metric"><div class="k">Active union</div><div class="v">27D</div><div class="s">Selected by Morris screening on real solver outputs.</div></div>
+          <div class="metric"><div class="k">90% KPI dimensions</div><div class="v">4-9D</div><div class="s">Total-order effective dimensions from reduced surrogate Sobol.</div></div>
+          <div class="metric"><div class="k">Executed solver calls</div><div class="v">1,574</div><div class="s">Morris, reduced LHS, and active-set direct audit.</div></div>
+          <div class="metric"><div class="k">Avoided full Sobol design</div><div class="v">26,624</div><div class="s">N=512 first-order Saltelli design over 50 parameters; not executed.</div></div>
+          <div class="metric"><div class="k">Workflow status</div><div class="v">Pass</div><div class="s">Top-driver recovery and rank-correlation gates were met.</div></div>
+        </div>
+        <div class="claim-box">
+          <p><b>What this proves:</b> the Morris-to-reduced-surrogate Sobol workflow can be run end to end on real OpenFOAM/CalculiX outputs and can identify a smaller active space for subsequent physics-AI data generation.</p>
+          <p><b>What this does not prove:</b> it does not prove a production liquid-cold-plate design has been optimized, and it does not claim a full 50D direct Sobol result was executed.</p>
+        </div>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>02 -- Problem definition</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">02</span>Problem Definition</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The validation problem represents liquid-cooled power electronics, where
+        thermal, hydraulic, mechanical, reliability, mass, and manufacturability KPIs compete.
+        The input schema intentionally remains broad because early-stage engineering spaces are
+        rarely low-dimensional by construction.</p>
+        <table class="data compact">
+          <caption><b>TABLE 1</b> &nbsp; Parameter groups in the 50D schema.</caption>
+          <thead><tr><th>Group</th><th>Examples</th><th>Count</th></tr></thead>
+          <tbody>
+            <tr><td>Geometry</td><td>plate size, channel dimensions, fin thickness, inlet diameter</td><td class="n">19</td></tr>
+            <tr><td>Materials</td><td>conductivity, modulus, yield strength, CTE, coolant viscosity</td><td class="n">11</td></tr>
+            <tr><td>Loads</td><td>total power, transient power fraction, hotspot distribution, duty cycle</td><td class="n">6</td></tr>
+            <tr><td>Boundary conditions</td><td>inlet temperature, contact resistance, mounting stiffness, external convection</td><td class="n">5</td></tr>
+            <tr><td>Operating states</td><td>flow rate, pressure allowance, pump behavior, degradation</td><td class="n">4</td></tr>
+            <tr><td>Manufacturing</td><td>surface roughness, cost index, wall margin, tolerance</td><td class="n">4</td></tr>
+            <tr><td>Reliability</td><td>fatigue exponent</td><td class="n">1</td></tr>
+          </tbody>
+        </table>
+        <p>The KPIs cover maximum and average temperature, temperature nonuniformity, thermal
+        resistance, pressure drop, pumping power, wall velocity, thermal stress, fatigue risk,
+        mass, and manufacturability score. Thermal stress and fatigue risk are reported as
+        engineering proxy metrics derived from the solver interface, not as certified durability
+        predictions. This is enough to test whether the workflow handles coupled KPI behavior
+        rather than only a single thermal scalar.</p>
+        <div class="note">Source tables: <a href="{TABLES}/morris_parameter_solver_mapping.csv">morris_parameter_solver_mapping.csv</a>, <a href="{TABLES}/lhs_analysis_targets.csv">lhs_analysis_targets.csv</a>.</div>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>02 -- Solver stack</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">02</span>Solver Stack</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The validation uses an open-source solver path because the target is an
+        auditable workflow. The solver interface maps each sampled
+        50D input vector into a simulation case and returns scalar KPIs.</p>
+        <div class="two-col">
+          <div>
+            <h3 class="sub">OpenFOAM role</h3>
+            <p>OpenFOAM handles the fluid and heat-transfer side of the problem. It provides
+            the thermal and hydraulic quantities that drive temperature, pressure drop, pumping
+            power, and wall velocity metrics.</p>
+          </div>
+          <div>
+            <h3 class="sub">CalculiX role</h3>
+            <p>CalculiX handles the thermal-stress side. Thermal outputs are converted into
+            structural loading for stress and fatigue-risk metrics. The implementation is a
+            one-way thermal-to-structural validation path, not a full two-way coupled production
+            co-simulation framework.</p>
+          </div>
+        </div>
+        <table class="data compact">
+          <caption><b>TABLE 2</b> &nbsp; Solver-backed stages in the study.</caption>
+          <thead><tr><th>Stage</th><th>Backed by solver outputs?</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Morris screening</td><td>Yes</td><td>Find candidate active parameters from full 50D space.</td></tr>
+            <tr><td>Reduced LHS</td><td>Yes</td><td>Train surrogate on the active union while preserving full-schema metadata.</td></tr>
+            <tr><td>Surrogate Sobol</td><td>No direct solver calls</td><td>Query the trained surrogate cheaply for dense variance decomposition.</td></tr>
+            <tr><td>Direct active-set audit</td><td>Yes</td><td>Check that surrogate Sobol recovers the important active-set drivers.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <span class="tag">Important separation</span>
+          <p>Surrogate Sobol queries are model evaluations, not solver calls. They are reported separately from OpenFOAM/CalculiX executions.</p>
+        </div>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>03 -- Workflow</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">03</span>Workflow</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The experiment follows a four-stage contract. First, Morris screening
+        samples the full 50D space. Second, a shared active union is selected. Third, a reduced
+        Latin-hypercube dataset is solved and used to train a surrogate. Fourth, Sobol indices
+        are estimated from the surrogate and audited with direct solver calls on the active set.</p>
+        
+        <figure class="tight">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/highdim_call_ledger.png" alt="Executed call ledger. The workflow spent 510 calls on full-space Morris screening, 600 calls on reduced-space LHS training data, and 464 calls on direct active-set audit cases."></div>
+          <figcaption><b>FIG. 1</b> &nbsp; Executed call ledger. The workflow spent 510 calls on full-space Morris screening, 600 calls on reduced-space LHS training data, and 464 calls on direct active-set audit cases.</figcaption>
+        </figure>
+    
+        <div class="note">The 29,696 surrogate Sobol queries are intentionally separated from the 1,574 OpenFOAM/CalculiX calls.</div>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>03 -- Solver budget</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">03</span>Solver Budget</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">A full direct 50D Sobol campaign at N=512 with first-order Saltelli
+        sampling requires 512 x (50 + 2) = 26,624 solver evaluations. That number is a reference
+        design size, not an executed baseline and not a claim that such a campaign is the
+        preferred industrial workflow. The executed validation used 1,574 solver calls including
+        the audit, or 1,110 calls before the audit.</p>
+        
+        <figure class="tight">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_call_budget_reduction.png" alt="Solver-budget ledger. The full 50D direct Sobol bar is a reference design size, while the reduced workflow and audit bars are executed OpenFOAM/CalculiX calls."></div>
+          <figcaption><b>FIG. 2</b> &nbsp; Solver-budget ledger. The full 50D direct Sobol bar is a reference design size, while the reduced workflow and audit bars are executed OpenFOAM/CalculiX calls.</figcaption>
+        </figure>
+    
+        <div class="claim-box">
+          <p><b>Budget statement:</b> the measured result is not that 26,624 real solver calls were run. The measured result is that the workflow produced an active-space sensitivity readout and direct audit using 1,574 real solver calls.</p>
+        </div>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>04 -- Active union</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">04</span>From 50D to 27D</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">Morris screening reduced the shared design space from 50 parameters to
+        a 27-parameter active union. This is not the same as saying every KPI is 27D. It is the
+        shared envelope retained for downstream surrogate training and audit.</p>
+        
+        <figure class="tight">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_50d_to_27d_active_union.png" alt="Active-union reduction from the original 50D parameter schema. The retained 27D union is used for the reduced LHS, surrogate Sobol, and direct active-set audit."></div>
+          <figcaption><b>FIG. 3</b> &nbsp; Active-union reduction from the original 50D parameter schema. The retained 27D union is used for the reduced LHS, surrogate Sobol, and direct active-set audit.</figcaption>
+        </figure>
+    
+        <p>The active union keeps variables across geometry, materials, loads, boundary
+        conditions, operating conditions, manufacturing, and reliability. That matters because
+        a thermal-only screen would miss non-thermal drivers needed for stress, fatigue, and
+        manufacturability.</p>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>04 -- Active composition</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">04</span>Active-Space Composition</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The active set is not a single-physics shortcut. It retains a cross-group
+        mix of design and operating variables, which is the expected behavior for a coupled
+        cooling-and-stress workflow.</p>
+        <div class="figure-grid">
+          
+        <figure class="short">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_active_union_by_group.png" alt="Active parameters by engineering group."></div>
+          <figcaption><b>FIG. 4A</b> &nbsp; Active parameters by engineering group.</figcaption>
+        </figure>
+    
+          
+        <figure class="short">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_morris_top_drivers_by_kpi.png" alt="Top Morris drivers by KPI."></div>
+          <figcaption><b>FIG. 4B</b> &nbsp; Top Morris drivers by KPI.</figcaption>
+        </figure>
+    
+        </div>
+        <p>The value of Morris here is not that it produces final Sobol rankings. Its role is to
+        make the expensive part smaller: it converts an unaffordable full 50D variance-decomposition
+        problem into an auditable reduced-space problem.</p>
+        
+        <figure class="short">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/highdim_morris_mu_star_heatmap.png" alt="Morris mu-star heatmap showing which full-schema parameters are influential before reduced-space training."></div>
+          <figcaption><b>FIG. 5</b> &nbsp; Morris mu-star heatmap showing which full-schema parameters are influential before reduced-space training.</figcaption>
+        </figure>
+    
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>04 -- Effective dimensions</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">04</span>Effective Dimensions</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">Within the 27D active union, the 90% total-order effective dimensions
+        are KPI-specific. Thermal resistance and mass need four dimensions. Maximum temperature
+        and average temperature need five. Hydraulic and structural KPIs need more. Fatigue risk
+        needs nine.</p>
+        
+        <figure class="tight">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_effective_dimensions_by_kpi.png" alt="KPI-specific effective dimensions at the 90% total-order sensitivity threshold."></div>
+          <figcaption><b>FIG. 6</b> &nbsp; KPI-specific effective dimensions at the 90% total-order sensitivity threshold.</figcaption>
+        </figure>
+    
+        <table class="data compact">
+          <caption><b>TABLE 3</b> &nbsp; 90% effective dimensions from surrogate Sobol inside the active union.</caption>
+          <thead><tr><th>KPI family</th><th>Reported KPIs</th><th>90% effective dimension</th></tr></thead>
+          <tbody>
+            <tr><td>Thermal</td><td>temperature, nonuniformity, resistance</td><td class="n">4-5D</td></tr>
+            <tr><td>Hydraulic</td><td>pressure drop, pumping power, wall velocity</td><td class="n">5-8D</td></tr>
+            <tr><td>Thermomechanical</td><td>thermal stress, fatigue risk</td><td class="n">7-9D</td></tr>
+            <tr><td>Product constraints</td><td>mass, manufacturability</td><td class="n">4D</td></tr>
+          </tbody>
+        </table>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>04 -- Surrogate validation</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">04</span>Surrogate Validation</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The reduced surrogate is not treated as truth. It is validated against
+        held-out solver outputs and then checked against a direct active-set Sobol audit. This
+        is the core quality gate for using surrogate Sobol as a cheaper sensitivity estimator.</p>
+        
+        <figure class="tight">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_surrogate_holdout_metrics.png" alt="Holdout validation for the reduced-space surrogate. The minimum rank correlation across KPIs is 0.792; the weakest R2 is wall velocity at 0.410."></div>
+          <figcaption><b>FIG. 7</b> &nbsp; Holdout validation for the reduced-space surrogate. The minimum rank correlation across KPIs is 0.792; the weakest R2 is wall velocity at 0.410.</figcaption>
+        </figure>
+    
+        <table class="data compact">
+          <caption><b>TABLE 4</b> &nbsp; Validation summary.</caption>
+          <thead><tr><th>Metric</th><th>Result</th><th>Interpretation</th></tr></thead>
+          <tbody>
+            <tr><td>Minimum rank correlation</td><td class="n">0.792</td><td>Ordering of outputs is usable across all KPIs.</td></tr>
+            <tr><td>Minimum R2</td><td class="n">0.410</td><td>Wall velocity remains the weakest scalar fit.</td></tr>
+            <tr><td>Best R2</td><td class="n">0.923</td><td>Mass and fatigue-risk targets are strongly fit.</td></tr>
+            <tr><td>Surrogate model</td><td class="n">RBF kernel ridge</td><td>Used as a transparent reduced-space sensitivity model.</td></tr>
+          </tbody>
+        </table>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>04 -- Prediction diagnostics</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">04</span>Prediction Diagnostics</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The scatter diagnostics show how the reduced surrogate behaves against
+        solver-held-out values rather than only reporting aggregate scores. This is important
+        because high rank correlation can still hide local bias in a specific KPI range.</p>
+        
+        <figure class="tight">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/highdim_surrogate_validation.png" alt="Predicted-versus-solver diagnostics for the reduced-space surrogate across the reported KPIs."></div>
+          <figcaption><b>FIG. 8</b> &nbsp; Predicted-versus-solver diagnostics for the reduced-space surrogate across the reported KPIs.</figcaption>
+        </figure>
+    
+        <p>The practical reading is simple: the surrogate is strong enough for reduced-space
+        sensitivity screening, but weaker KPIs should be assigned more direct solver audit budget
+        before any design decision depends on their exact ranking.</p>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>04 -- Direct audit</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">04</span>Direct Active-Set Audit</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The direct audit is the safeguard against relying only on a smooth
+        surrogate. It runs solver-backed Sobol sampling on the 27D active set and compares the
+        active-set driver rankings with the surrogate Sobol rankings.</p>
+        
+        <figure class="tight">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_direct_audit_recovery_by_kpi.png" alt="Direct active-set audit recovery. Top-driver overlap is reported as a screening consistency metric and should be read alongside the Sobol confidence intervals."></div>
+          <figcaption><b>FIG. 9</b> &nbsp; Direct active-set audit recovery. Top-driver overlap is reported as a screening consistency metric and should be read alongside the Sobol confidence intervals.</figcaption>
+        </figure>
+    
+        <p>The weaker recovery cases are wall velocity, pumping power, and thermal stress. That
+        does not invalidate the workflow; it identifies where additional solver budget, stronger
+        surrogate classes, or uncertainty-aware modeling should be spent next.</p>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>04 -- Index uncertainty</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">04</span>Index Uncertainty</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">Sensitivity rankings are reported with confidence half-widths from
+        SALib. This changes how the audit should be read. The reduced surrogate Sobol indices
+        have tight sampling intervals because the surrogate is cheap to query. The direct
+        active-set audit has much wider intervals at the current sample size.</p>
+        
+        <figure class="tight">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_sensitivity_uncertainty_summary.png" alt="Median confidence half-width ratios for top-five Morris, surrogate Sobol, and direct active-set Sobol drivers. Direct audit intervals near or above one mean ranking recovery should be treated as directional screening evidence."></div>
+          <figcaption><b>FIG. 10</b> &nbsp; Median confidence half-width ratios for top-five Morris, surrogate Sobol, and direct active-set Sobol drivers. Direct audit intervals near or above one mean ranking recovery should be treated as directional screening evidence.</figcaption>
+        </figure>
+    
+        <p>The implication is important: top-driver recovery is useful as an audit signal, but
+        exact rank ordering is not yet a statistically final result for the rougher hydraulic
+        and stress KPIs.</p>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>04 -- Ranking audit</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">04</span>Ranking Audit</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The second audit view compares total-order sensitivity rankings from
+        surrogate Sobol against the direct active-set solver audit. It is included separately
+        because this is the figure that shows where surrogate bias would affect driver ranking.</p>
+        
+        <figure class="tight">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/highdim_surrogate_vs_direct_active_sobol.png" alt="Surrogate-vs-direct active-set Sobol comparison across KPIs. Error bars on the underlying Sobol charts show why these rankings are interpreted as screening evidence rather than final driver ordering."></div>
+          <figcaption><b>FIG. 11</b> &nbsp; Surrogate-vs-direct active-set Sobol comparison across KPIs. Error bars on the underlying Sobol charts show why these rankings are interpreted as screening evidence rather than final driver ordering.</figcaption>
+        </figure>
+    
+        <p>The main reading is that thermal and fatigue-risk driver recovery is strong, while
+        hydraulic velocity and thermal stress should be treated as follow-up targets for more
+        solver budget or a richer surrogate.</p>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>05 -- Thermal drivers</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">05</span>Thermal Drivers</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The thermal results are the cleanest validation case. Maximum temperature
+        is strongly driven by contact resistance, heat load, flow, inlet geometry, and thermal
+        spreading variables. These are physically plausible drivers for liquid-cooled power
+        electronics.</p>
+        <div class="figure-grid">
+          
+        <figure class="short">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_sobol_tmax_top_parameters.png" alt="Top total-order drivers for maximum temperature with Sobol confidence half-widths."></div>
+          <figcaption><b>FIG. 12A</b> &nbsp; Top total-order drivers for maximum temperature with Sobol confidence half-widths.</figcaption>
+        </figure>
+    
+          
+        <figure class="short">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_sobol_thermal_stress_top_parameters.png" alt="Top total-order drivers for thermal stress proxy with Sobol confidence half-widths."></div>
+          <figcaption><b>FIG. 12B</b> &nbsp; Top total-order drivers for thermal stress proxy with Sobol confidence half-widths.</figcaption>
+        </figure>
+    
+        </div>
+        <p>The result maps to industrial intuition: thermal interface quality, heat load, flow
+        control, and structural constraints are coupled. Treating thermal performance as a
+        one-variable coolant-flow problem would miss that coupling.</p>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>05 -- Hydraulic drivers</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">05</span>Hydraulic Drivers</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">Hydraulic KPIs are lower-dimensional but not trivial. Pressure drop and
+        pumping power are concentrated around flow, channel geometry, coolant viscosity, and
+        roughness. Wall velocity is the weakest surrogate target, so its ranking is reported
+        with more caution.</p>
+        <div class="figure-grid">
+          
+        <figure class="short">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_sobol_pressure_drop_top_parameters.png" alt="Top total-order drivers for pressure drop with Sobol confidence half-widths."></div>
+          <figcaption><b>FIG. 13A</b> &nbsp; Top total-order drivers for pressure drop with Sobol confidence half-widths.</figcaption>
+        </figure>
+    
+          
+        <figure class="short">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_sobol_pumping_power_top_parameters.png" alt="Top total-order drivers for pumping power with Sobol confidence half-widths."></div>
+          <figcaption><b>FIG. 13B</b> &nbsp; Top total-order drivers for pumping power with Sobol confidence half-widths.</figcaption>
+        </figure>
+    
+        </div>
+        
+        <figure class="short">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_sobol_velocity_top_parameters.png" alt="Top total-order drivers for maximum wall velocity with Sobol confidence half-widths."></div>
+          <figcaption><b>FIG. 13C</b> &nbsp; Top total-order drivers for maximum wall velocity with Sobol confidence half-widths.</figcaption>
+        </figure>
+    
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>05 -- Reliability and constraints</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">05</span>Reliability and Constraints</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">Reliability and product constraints should not be treated as afterthoughts.
+        Fatigue risk has the largest reported effective dimension at the 90% threshold, which is
+        consistent with coupled dependence on thermal gradients, stress response, material
+        limits, and duty cycle.</p>
+        <div class="figure-grid">
+          
+        <figure class="short">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_sobol_fatigue_risk_top_parameters.png" alt="Top total-order drivers for fatigue-risk proxy with Sobol confidence half-widths."></div>
+          <figcaption><b>FIG. 14A</b> &nbsp; Top total-order drivers for fatigue-risk proxy with Sobol confidence half-widths.</figcaption>
+        </figure>
+    
+          
+        <figure class="short">
+          <div class="figbox"><img src="../evidence-pack-highdim-solver-workflow-validation-20260602/04_figures/real_solver_sobol_manufacturability_top_parameters.png" alt="Top total-order drivers for manufacturability score with Sobol confidence half-widths."></div>
+          <figcaption><b>FIG. 14B</b> &nbsp; Top total-order drivers for manufacturability score with Sobol confidence half-widths.</figcaption>
+        </figure>
+    
+        </div>
+        <p>This is the engineering reason to report dimensions per KPI rather than as a single
+        headline. Hydraulics, thermal performance, stress, fatigue, mass, and manufacturing do
+        not share the same active dimensionality.</p>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>06 -- Interpretation</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">06</span>Industrial Interpretation</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The practical result is a solver-budget strategy, not a reduced
+        parameter list. The full schema is retained for traceability, while solver budget is
+        concentrated where each KPI is actually sensitive.</p>
+        <h3 class="sub">What an engineering team can use</h3>
+        <ul class="plain-list">
+          <li>Use Morris early to identify a shared active union before committing to expensive
+          full-factorial or full Sobol designs.</li>
+          <li>Train reduced-space surrogates on real solver outputs, then use cheap surrogate
+          queries for dense sensitivity estimates.</li>
+          <li>Audit the surrogate sensitivity rankings with direct solver calls before using the
+          rankings to justify design decisions.</li>
+          <li>Report effective dimension per KPI. A single dimension count hides the fact that
+          reliability may need more variables than hydraulics or mass.</li>
+        </ul>
+        <div class="pull">
+          <p>The right conclusion is not "50D always becomes 4D." The right conclusion is
+          "this 50D solver-backed problem exposes a 27D active union, and each KPI has its own
+          4D to 9D sensitivity budget inside that union."</p>
+          <cite>Interpretation of this validation run</cite>
+        </div>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>06 -- Boundaries</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">06</span>Boundaries and Limits</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The technical claim is intentionally bounded. The workflow is useful
+        because the solver calls, reduced model, sensitivity estimates, and audit results are
+        traceable. The remaining work is clear.</p>
+        <table class="data compact">
+          <caption><b>TABLE 5</b> &nbsp; Technical scope.</caption>
+          <thead><tr><th>Topic</th><th>Status</th><th>Reason</th></tr></thead>
+          <tbody>
+            <tr><td>Solver-backed workflow</td><td>Supported</td><td>All training and audit data are generated through OpenFOAM/CalculiX calls.</td></tr>
+            <tr><td>50D to 27D active union</td><td>Supported</td><td>Morris screening was run on the full 50D schema.</td></tr>
+            <tr><td>4D to 9D KPI effective dimensions</td><td>Supported within active union</td><td>Computed from reduced surrogate Sobol and checked with direct active-set audit.</td></tr>
+            <tr><td>Full 50D direct Sobol result</td><td>Outside scope</td><td>26,624 is the avoided design size, not an executed baseline.</td></tr>
+            <tr><td>Two-way coupled multiphysics</td><td>Outside scope</td><td>The stress and fatigue metrics use a one-way thermal-to-structural validation path.</td></tr>
+            <tr><td>Statistically final driver ranking</td><td>Outside scope</td><td>Direct active-set Sobol confidence intervals are wide at the current audit size.</td></tr>
+            <tr><td>Production cold-plate optimization</td><td>Outside scope</td><td>The study validates the workflow, not a final manufacturable product design.</td></tr>
+            <tr><td>Field-level large physics model</td><td>Outside scope</td><td>The study reports scalar KPI sensitivity, not neural-operator field prediction.</td></tr>
+          </tbody>
+        </table>
+        <p>The next technical step is to increase solver fidelity and replace the transparent
+        scalar surrogate with a model family suited to field prediction and geometry variation.
+        The same audit rules should remain in place.</p>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>07 -- Reproducibility</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">07</span>Evidence Pack</h2>
+        <div class="sec-rule"></div>
+        
+        <p class="dropcap">The whitepaper is backed by a reproducibility evidence pack. The pack contains
+        configuration files, run metrics, raw and processed CSV tables, PNG figures, and row-count
+        verification. This matters because the numerical claim should be checked directly
+        against source tables and figures.</p>
+        <table class="data compact">
+          <caption><b>TABLE 6</b> &nbsp; Evidence-pack index.</caption>
+          <thead><tr><th>Folder</th><th>Contents</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><a href="{METRICS}/workflow_validation_metrics.json">02_metrics</a></td><td>Run summary and pass/fail thresholds</td><td>Top-level audit facts.</td></tr>
+            <tr><td><a href="{TABLES}/active_parameters.csv">03_tables</a></td><td>Samples, targets, indices, predictions, comparisons</td><td>Numerical traceability.</td></tr>
+            <tr><td><a href="{FIG}/real_solver_effective_dimensions_by_kpi.png">04_figures</a></td><td>Scientific PNG figures</td><td>Visual evidence.</td></tr>
+            <tr><td>07_verification</td><td>Row-count checks</td><td>Dataset consistency checks.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <span class="tag">Verification status</span>
+          <p>The repository test suite passed all nine tests after the real-solver figure generation step.</p>
+        </div>
+        <p>The evidence pack should accompany the PDF for formal technical review so the numerical
+        claim can be checked directly against the same source tables and figures.</p>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    <section class="page page--num">
+      <div class="rhead">
+        <span>Phyloop <span class="dot">·</span> Solver-backed multiphysics AI</span>
+        <span>07 -- References</span>
+      </div>
+      <div class="content">
+        <h2 class="sec"><span class="num">07</span>References</h2>
+        <div class="sec-rule"></div>
+        
+        <ol class="refs">
+          <li>Morris, M. D. (1991). Factorial sampling plans for preliminary computational experiments. <i>Technometrics</i>, 33(2), 161-174.</li>
+          <li>Sobol, I. M. (2001). Global sensitivity indices for nonlinear mathematical models and their Monte Carlo estimates. <i>Mathematics and Computers in Simulation</i>, 55(1-3), 271-280.</li>
+          <li>Saltelli, A. (2002). Making best use of model evaluations to compute sensitivity indices. <i>Computer Physics Communications</i>, 145(2), 280-297.</li>
+          <li>Herman, J., &amp; Usher, W. (2017). SALib: An open-source Python library for sensitivity analysis. <i>The Journal of Open Source Software</i>, 2(9), 97.</li>
+          <li>The OpenFOAM Foundation. OpenFOAM documentation and release materials. <a href="https://openfoam.org">openfoam.org</a>.</li>
+          <li>Dhondt, G. (2004). <i>The Finite Element Method for Three-Dimensional Thermomechanical Applications</i>. Wiley.</li>
+          <li>CalculiX project. CalculiX CrunchiX and GraphiX documentation and release materials. <a href="https://www.calculix.de">calculix.de</a>.</li>
+        </ol>
+        <div class="callout">
+          <span class="tag">Citation</span>
+          <p>Tiwari, A. (2026). <i>Solver-Backed Effective-Dimension Discovery for Multiphysics AI Workflows</i> (PL-WP-001). Phyloop Research, Phyloop Technologies Private Limited.</p>
+        </div>
+            
+      </div>
+      <div class="rfoot">
+        <span>PL-WP-001</span>
+        <span class="folio">Page&nbsp;</span>
+      </div>
+    </section>
+    
+    
+    <section class="page colophon">
+      <span class="reg tl"></span><span class="reg tr"></span>
+      <span class="reg bl"></span><span class="reg br"></span>
+      <div class="stage">
+        <div class="c-top">
+          <div class="wordmark">
+            <img class="brand-logo" src="data:image/png;base64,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" alt="Phyloop">
+            <span class="sub">Phyloop Research</span>
+          </div>
+          <div class="doc-tag">Whitepaper&nbsp;·&nbsp;<b>No.&nbsp;001</b></div>
+        </div>
+        <div style="margin-top:auto">
+          <span class="eyebrow">Document control</span>
+          <div class="col-grid">
+            <div><div class="meta-k">Artifact</div>
+              <div class="meta-v">Solver-backed effective-dimension discovery for multiphysics AI workflows</div></div>
+            <div><div class="meta-k">Evidence pack</div>
+              <div class="meta-v mono">evidence-pack-highdim-solver-workflow-validation-20260602</div></div>
+            <div><div class="meta-k">Classification</div>
+              <div class="meta-v mono">Technical whitepaper</div></div>
+            <div><div class="meta-k">Legal entity</div>
+              <div class="meta-v mono">Phyloop Technologies Private Limited</div></div>
+          </div>
+        </div>
+        <p class="col-note">This whitepaper reports a solver-backed validation workflow and its
+        supporting evidence. It does not claim production optimization,
+        certified component performance, or full-field large-physics-model deployment.</p>
+      </div>
+    </section>
+    
+  </body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phyloop · Launching soon</title>
+<meta name="description" content="Phyloop is launching: independent qualification and solver-budget governance for engineering teams adopting physics-AI surrogates. Request early access.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --navy:#0b51f7; --deep:#021037;
+  --paper:#f5f7fc; --ink:#0d1830; --muted:#5d6b8a;
+  --sky:#cdddff; --cream:#ffffff; --cream-dim:#c2d4ff;
+  --line-d:rgba(255,255,255,.22);
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; height:100%; }
+body{
+  background:var(--navy); color:var(--cream);
+  font-family:"Open Sans", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.6;
+  min-height:100%; display:flex; flex-direction:column; position:relative; overflow-x:hidden;
+}
+.mono{ font-family:"IBM Plex Mono", monospace; }
+
+/* ambient field canvas behind everything */
+#field{ position:fixed; inset:0; width:100%; height:100%; z-index:0; opacity:.6; pointer-events:none; }
+.atmo{ position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    radial-gradient(120% 80% at 82% 6%, rgba(255,255,255,.14), transparent 55%),
+    radial-gradient(90% 70% at 0% 100%, rgba(2,16,55,.34), transparent 55%),
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size:auto,auto,42px 42px,42px 42px;
+}
+
+/* top bar */
+.bar{ position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between;
+  padding:26px 32px; max-width:1100px; width:100%; margin:0 auto; }
+.brand{ display:flex; align-items:center; gap:11px; }
+.brand img{ height:26px; width:auto; }
+.brand .rl{ font-family:"IBM Plex Mono", monospace; font-size:9px; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--cream-dim); padding-top:2px; }
+.status{ font-family:"IBM Plex Mono", monospace; font-size:10.5px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--sky); display:flex; align-items:center; gap:9px; }
+.status .pulse{ width:7px; height:7px; border-radius:50%; background:var(--sky);
+  box-shadow:0 0 0 0 rgba(205,221,255,.6); animation:pulse 2.4s infinite; }
+@keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(205,221,255,.55);} 70%{ box-shadow:0 0 0 9px rgba(205,221,255,0);} 100%{ box-shadow:0 0 0 0 rgba(205,221,255,0);} }
+
+/* main */
+main{ position:relative; z-index:2; flex:1; display:flex; align-items:center;
+  max-width:1100px; width:100%; margin:0 auto; padding:40px 32px 60px; }
+.grid{ display:grid; grid-template-columns:1.05fr .95fr; gap:64px; align-items:center; width:100%; }
+
+.eyebrow{ font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.24em;
+  text-transform:uppercase; color:var(--sky); display:inline-flex; align-items:center; gap:12px; }
+.eyebrow::before{ content:""; width:30px; height:1px; background:var(--sky); }
+h1{ font-family:"Space Grotesk", sans-serif; font-weight:400; font-size:52px; line-height:1.05;
+  letter-spacing:-.02em; color:#fff; margin:22px 0 0; max-width:14ch; }
+h1 em{ font-style:normal; font-weight:500; text-decoration:underline;
+  text-decoration-color:rgba(255,255,255,.4); text-underline-offset:6px; }
+.lede{ font-size:17px; line-height:1.55; font-weight:300; color:var(--cream-dim);
+  margin:22px 0 0; max-width:46ch; }
+.pts{ display:flex; flex-wrap:wrap; gap:8px; margin:28px 0 0; }
+.pts span{ font-family:"IBM Plex Mono", monospace; font-size:11px; color:var(--cream);
+  border:1px solid var(--line-d); padding:7px 11px; }
+
+/* form card */
+.card{ background:rgba(2,16,55,.55); backdrop-filter:blur(10px);
+  border:1.5px solid var(--line-d); padding:32px 30px; }
+.card h2{ font-family:"Space Grotesk", sans-serif; font-weight:500; font-size:20px;
+  letter-spacing:-.01em; color:#fff; margin:0 0 6px; }
+.card .sub{ font-size:13.5px; color:var(--cream-dim); margin:0 0 22px; font-weight:300; }
+.hp{ position:absolute; left:-9999px; }
+.if-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.if{ margin-bottom:13px; }
+.if label{ display:block; font-family:"IBM Plex Mono", monospace; font-size:9.5px;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--sky); margin-bottom:7px; }
+.if label .opt{ color:var(--cream-dim); letter-spacing:.08em; }
+.card input, .card select, .card textarea{ width:100%; font-family:"Open Sans", sans-serif;
+  font-size:14.5px; color:#fff; background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(255,255,255,.3); padding:11px 13px; transition:border-color .2s, background .2s; }
+.card textarea{ resize:vertical; line-height:1.5; }
+.card input::placeholder, .card textarea::placeholder{ color:var(--cream-dim); opacity:.7; }
+.card input:focus, .card select:focus, .card textarea:focus{ outline:none; border-color:#fff;
+  background:rgba(255,255,255,.1); }
+.card select{ appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:36px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='1.6'/></svg>");
+  background-repeat:no-repeat; background-position:right 13px center; }
+.card select option{ color:#0d1830; background:#fff; }
+.submitbtn{ width:100%; font-family:"IBM Plex Mono", monospace; font-size:13.5px; letter-spacing:.04em;
+  background:#fff; color:var(--navy); border:1.5px solid #fff; padding:14px; margin-top:6px;
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  transition:background .2s, transform .2s, color .2s; }
+.submitbtn:hover{ background:var(--deep); color:#fff; border-color:var(--deep); transform:translateY(-2px); }
+.or-email{ font-size:12.5px; color:var(--cream-dim); margin:15px 0 0; text-align:center; }
+.or-email a{ color:#fff; text-decoration:underline; text-underline-offset:3px;
+  text-decoration-color:rgba(255,255,255,.4); }
+.or-email a:hover{ text-decoration-color:#fff; }
+
+footer{ position:relative; z-index:2; max-width:1100px; width:100%; margin:0 auto;
+  padding:22px 32px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  border-top:1px solid var(--line-d); font-family:"IBM Plex Mono", monospace;
+  font-size:10.5px; letter-spacing:.06em; color:var(--cream-dim); }
+footer a{ color:var(--cream-dim); }
+footer a:hover{ color:#fff; }
+
+@media (max-width:880px){
+  .grid{ grid-template-columns:1fr; gap:40px; }
+  h1{ font-size:40px; }
+  main{ padding:24px 24px 48px; }
+}
+@media (max-width:520px){
+  .bar{ padding:20px; } main{ padding:16px 20px 40px; }
+  h1{ font-size:32px; } .if-row{ grid-template-columns:1fr; gap:0; }
+  footer{ padding:18px 20px; }
+}
+@media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="atmo"></div>
+
+<div class="bar">
+  <a class="brand" href="#"><img src="data:image/png;base64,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" alt="Phyloop"><span class="rl">Research</span></a>
+  <span class="status"><span class="pulse"></span> Launching soon</span>
+</div>
+
+<main>
+  <div class="grid">
+    <div>
+      <span class="eyebrow">Independent surrogate qualification</span>
+      <h1>Trust a physics-AI surrogate only when you can <em>prove</em> it.</h1>
+      <p class="lede">Phyloop is the independent qualification and solver-budget-governance layer for
+      engineering teams adopting physics-AI surrogates. Surrogates propose; the solver stays the
+      authority; results ship with evidence a reviewer can re-run.</p>
+      <div class="pts">
+        <span>Before training: focus solver budget</span>
+        <span>Before deployment: certify the boundary</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Request early access</h2>
+      <p class="sub">Tell me what you're qualifying and I'll be in touch as engagements open.</p>
+      <form name="early-access" method="POST" action="/thanks/" data-netlify="true" data-netlify-honeypot="bot-field" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="early-access">
+        <p class="hp"><label>Leave empty if human: <input name="bot-field"></label></p>
+        <div class="if-row">
+          <div class="if"><label for="f-name">Name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required></div>
+          <div class="if"><label for="f-email">Work email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        </div>
+        <div class="if"><label for="f-need">What are you working on?</label>
+          <select id="f-need" name="engagement_type" required>
+            <option value="" disabled selected>Select one</option>
+            <option>A surrogate to qualify</option>
+            <option>A solver budget to focus</option>
+            <option>Both</option>
+            <option>Not sure yet — want to talk it through</option>
+          </select></div>
+        <div class="if"><label for="f-stack">Solver / model stack <span class="opt">optional</span></label>
+          <input id="f-stack" name="stack" type="text" placeholder="e.g. OpenFOAM + FNO ensemble"></div>
+        <div class="if"><label for="f-context">What is the decision riding on this? <span class="opt">optional</span></label>
+          <textarea id="f-context" name="context" rows="2" placeholder="What the surrogate feeds into, and what would go wrong if it's wrong."></textarea></div>
+        <button type="submit" class="submitbtn">Request early access →</button>
+        <p class="or-email">Prefer email? Write to <a href="mailto:aditya@culturiq.ai">aditya@culturiq.ai</a></p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>Phyloop · a practice of Culturiq Research Private Limited · 2026</span>
+  <span><a href="mailto:aditya@culturiq.ai">Email</a> · <a href="#">LinkedIn</a></span>
+</footer>
+
+<script>
+(function(){
+  const reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const cv = document.getElementById('field'); if(!cv) return;
+  const ctx = cv.getContext('2d');
+  let W=0,H=0,DPR=1,pts=[];
+  function size(){ const r=cv.getBoundingClientRect(); DPR=Math.min(window.devicePixelRatio||1,2);
+    W=r.width;H=r.height; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); seed(); }
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  function seed(){ const n=Math.max(30,Math.round(W*H/24000)); pts=[];
+    for(let i=0;i<n;i++){ pts.push({x:Math.random()*W,y:Math.random()*H,r:rand(1.4,6),
+      base:rand(.05,.22),amp:rand(.02,.12),ph:rand(0,Math.PI*2),sp:rand(.25,.7),
+      dx:rand(-2.5,2.5),dy:rand(-2.5,2.5),dph:rand(0,Math.PI*2)}); } }
+  function grid(){ ctx.strokeStyle='rgba(255,255,255,0.045)'; ctx.lineWidth=1;
+    const step=Math.max(42,W/22); ctx.beginPath();
+    for(let x=0;x<=W;x+=step){ ctx.moveTo(x+.5,0); ctx.lineTo(x+.5,H);} 
+    for(let y=0;y<=H;y+=step){ ctx.moveTo(0,y+.5); ctx.lineTo(W,y+.5);} ctx.stroke(); }
+  function draw(now){ const t=now/1000; ctx.clearRect(0,0,W,H); grid();
+    pts.forEach(p=>{ const a=Math.max(0,p.base+p.amp*Math.sin(t*p.sp+p.ph));
+      const x=p.x+p.dx*Math.sin(t*0.15+p.dph), y=p.y+p.dy*Math.cos(t*0.12+p.dph);
+      ctx.fillStyle='rgba(255,255,255,'+a+')'; ctx.beginPath(); ctx.arc(x,y,p.r,0,Math.PI*2); ctx.fill(); });
+    if(!reduce) requestAnimationFrame(draw); }
+  size(); window.addEventListener('resize', size);
+  if(reduce){ draw(0); } else { requestAnimationFrame(draw); }
+})();
+</script>
+</body>
+</html>

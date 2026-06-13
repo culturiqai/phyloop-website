@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thanks · Phyloop</title>
+<meta name="description" content="Thanks for requesting early access to Phyloop.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=Open+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{ --navy:#0b51f7; --deep:#021037; --cream:#fff; --cream-dim:#c2d4ff; --sky:#cdddff; --line:rgba(255,255,255,.22); }
+*{ box-sizing:border-box; }
+html,body{ margin:0; min-height:100%; }
+body{
+  min-height:100vh; display:grid; place-items:center; padding:28px;
+  background:
+    radial-gradient(120% 80% at 82% 6%, rgba(255,255,255,.14), transparent 55%),
+    radial-gradient(90% 70% at 0% 100%, rgba(2,16,55,.34), transparent 55%),
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px),
+    var(--navy);
+  background-size:auto,auto,42px 42px,42px 42px;
+  color:var(--cream); font-family:"Open Sans", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+main{
+  width:min(620px,100%); border:1.5px solid var(--line); background:rgba(2,16,55,.55);
+  backdrop-filter:blur(10px); padding:36px 34px;
+}
+.eyebrow{
+  display:block; font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--sky); margin-bottom:18px;
+}
+h1{
+  margin:0; font-family:"Space Grotesk", sans-serif; font-size:42px; line-height:1.08;
+  font-weight:500; letter-spacing:0; color:#fff;
+}
+p{ margin:18px 0 0; color:var(--cream-dim); font-size:16px; line-height:1.6; font-weight:300; }
+a{
+  display:inline-flex; margin-top:26px; color:var(--navy); background:#fff; border:1.5px solid #fff;
+  padding:13px 18px; font-family:"IBM Plex Mono", monospace; font-size:13px;
+  text-decoration:none;
+}
+a:hover{ background:var(--deep); color:#fff; border-color:var(--deep); }
+@media (max-width:520px){ main{ padding:30px 24px; } h1{ font-size:32px; } }
+</style>
+</head>
+<body>
+<main>
+  <span class="eyebrow">Request received</span>
+  <h1>Thanks. I’ll be in touch.</h1>
+  <p>Your early-access request has been submitted. If there is a fit for an opening engagement, I’ll follow up by email.</p>
+  <a href="/">Return to Phyloop</a>
+</main>
+</body>
+</html>
