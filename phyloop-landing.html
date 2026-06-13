@@ -87,6 +87,7 @@ h1 em{ font-style:normal; font-weight:500; text-decoration:underline;
 .card input::placeholder, .card textarea::placeholder{ color:var(--cream-dim); opacity:.7; }
 .card input:focus, .card select:focus, .card textarea:focus{ outline:none; border-color:#fff;
   background:rgba(255,255,255,.1); }
+.field-hint{ font-size:11.5px; line-height:1.45; color:var(--cream-dim); margin:7px 0 0; }
 .card select{ appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:36px;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='1.6'/></svg>");
   background-repeat:no-repeat; background-position:right 13px center; }
@@ -154,7 +155,8 @@ footer a:hover{ color:#fff; }
           <div class="if"><label for="f-name">Name</label>
             <input id="f-name" name="name" type="text" autocomplete="name" required></div>
           <div class="if"><label for="f-email">Work email</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" required></div>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="f-email-hint" required>
+            <p id="f-email-hint" class="field-hint">Use a company domain. Personal inboxes are not accepted.</p></div>
         </div>
         <div class="if"><label for="f-need">What are you working on?</label>
           <select id="f-need" name="engagement_type" required>
@@ -204,6 +206,42 @@ footer a:hover{ color:#fff; }
     if(!reduce) requestAnimationFrame(draw); }
   size(); window.addEventListener('resize', size);
   if(reduce){ draw(0); } else { requestAnimationFrame(draw); }
+})();
+
+(function(){
+  const personalDomains = new Set([
+    'gmail.com','googlemail.com','yahoo.com','ymail.com','rocketmail.com',
+    'outlook.com','hotmail.com','live.com','msn.com',
+    'icloud.com','me.com','mac.com',
+    'aol.com','proton.me','protonmail.com','pm.me',
+    'fastmail.com','hey.com','mail.com','gmx.com','gmx.net',
+    'zoho.com','yandex.com','rediffmail.com'
+  ]);
+  const email = document.getElementById('f-email');
+  const form = document.querySelector('form[name="early-access"]');
+  if(!email || !form) return;
+  function domainOf(value){
+    const at = value.trim().toLowerCase().lastIndexOf('@');
+    return at === -1 ? '' : value.trim().toLowerCase().slice(at + 1);
+  }
+  function validateWorkEmail(){
+    const domain = domainOf(email.value);
+    if(!email.value || !domain){ email.setCustomValidity(''); return; }
+    if(personalDomains.has(domain)){
+      email.setCustomValidity('Please use your work email address, not a personal inbox.');
+    } else {
+      email.setCustomValidity('');
+    }
+  }
+  email.addEventListener('input', validateWorkEmail);
+  email.addEventListener('blur', validateWorkEmail);
+  form.addEventListener('submit', function(event){
+    validateWorkEmail();
+    if(!email.checkValidity()){
+      event.preventDefault();
+      email.reportValidity();
+    }
+  });
 })();
 </script>
 </body>
