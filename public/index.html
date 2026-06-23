@@ -596,7 +596,7 @@ section{ position:relative; }
 .ap-name{ font-family:"Space Grotesk", sans-serif; font-weight:600; font-size:16px; color:var(--ink); }
 .ap-role{ font-family:"IBM Plex Mono", monospace; font-size:10.5px; letter-spacing:.14em;
   text-transform:uppercase; color:var(--blue); }
-/* body — lifted out of muted grey */
+/* body: lifted out of muted grey */
 .about-body p{ font-size:16.5px; line-height:1.65; color:var(--ink); margin:0 0 18px; }
 .about-body p:first-child{ margin-top:0; }
 .about-body p:first-child{ font-family:"Space Grotesk", sans-serif; font-weight:300;
@@ -1110,7 +1110,7 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
       <div class="case-object-copy">
         <span class="eyebrow">Client proof</span>
         <h2>Paid Engagement - <em>Quanscient Oy, Finland (Series A - €10M)</em></h2>
-        <p>Rebuilt a real multiphysics design front for a commercial simulation platform using ~10× fewer solver runs — every reported design confirmed by their own solver.</p>
+        <p>Rebuilt a real multiphysics design front for a commercial simulation platform using fewer solver runs; every reported design confirmed by their own solver.</p>
         <div class="hero-audience" aria-label="Engagement context">
           <span>feasibility-aware active learning</span>
           <span>surrogate proposes, solver confirms</span>
@@ -1122,7 +1122,7 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
       </figure>
     </div>
     <div class="case-story reveal">
-      <p class="case-story-lede">The client got a design decision they could defend — not a demo to trust on faith. The surrogate proposed where to spend expensive solver calls; the solver confirmed every reported front point; and every boundary was written down so their team could re-run and verify it after I left.</p>
+      <p class="case-story-lede">The client got a design decision they could defend, not a demo to trust on faith. The surrogate proposed where to spend expensive solver calls; the solver confirmed every reported front point; and every boundary was written down so their team could re-run and verify it after I left.</p>
       <div class="case-story-grid">
         <div>
           <span class="case-icon" aria-hidden="true">
@@ -1383,7 +1383,7 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
         <span class="cta-k">Direct route</span>
         <p>If the risk is real but the engagement shape is not obvious yet, share the model decision, solver stack, and what would go wrong if the surrogate is wrong.</p>
       </div>
-      <a href="#contact" data-engagement="Not sure yet — want to talk it through" data-cta-source="about_direct" data-intent-level="low" data-intent-score="35">Send your design problem + solver →</a>
+      <a href="#contact" data-engagement="Not sure yet, want to talk it through" data-cta-source="about_direct" data-intent-level="low" data-intent-score="35">Send your design problem + solver →</a>
     </div>
   </div>
 </section>
@@ -1490,7 +1490,7 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
             <option>Surrogate qualification audit</option>
             <option>Qualification readiness assessment</option>
             <option>Both qualification and budget focus</option>
-            <option>Not sure yet — want to talk it through</option>
+            <option>Not sure yet, want to talk it through</option>
           </select>
         </div>
 
@@ -1591,7 +1591,7 @@ const engagementSignals = {
   'Surrogate qualification audit': { level:'high', score:'90' },
   'Solver-budget focus study': { level:'high', score:'85' },
   'Both qualification and budget focus': { level:'high', score:'88' },
-  'Not sure yet — want to talk it through': { level:'low', score:'30' }
+  'Not sure yet, want to talk it through': { level:'low', score:'30' }
 };
 
 function cleanLabel(text){
