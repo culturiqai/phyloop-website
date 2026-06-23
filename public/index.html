@@ -246,13 +246,7 @@ section{ position:relative; }
 /* =================================================================
    REVIEWER QUESTIONS
    ================================================================= */
-.reviewer-questions{ overflow:hidden; background:var(--paper); }
-.reviewer-questions::before{
-  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
-  background:url("assets/airplane-aerodynamic-sim-transparent.png") center / cover no-repeat;
-  opacity:.11; filter:saturate(.86) contrast(.96);
-}
-.reviewer-questions .wrap{ position:relative; z-index:1; }
+.reviewer-questions{ background:var(--paper); }
 .faq-copy{ max-width:860px; }
 .faq-wrap{ margin-top:44px; border-top:1.5px solid var(--ink); }
 .faq-row{ border-bottom:1px solid var(--line); }
@@ -289,13 +283,14 @@ section{ position:relative; }
    qualification feeds the next budget decision.
    ================================================================= */
 /* ---- Two questions, one practice : sharp framed block ---- */
-.practice-intro{ display:grid; grid-template-columns:minmax(0,60ch) minmax(260px,1fr);
-  gap:64px; align-items:center; }
 .practice-intro .sec-head{ max-width:60ch; }
-.practice-thermal{ margin:0; justify-self:end; width:min(360px,100%);
+.work-intro{ display:grid; grid-template-columns:minmax(0,60ch) minmax(260px,1fr);
+  gap:64px; align-items:center; }
+.work-intro .sec-head{ max-width:60ch; }
+.work-thermal{ margin:0; justify-self:end; width:min(360px,100%);
   display:flex; align-items:center; justify-content:center; }
-.practice-thermal img{ width:100%; height:auto; opacity:.96;
-  filter:saturate(.92) contrast(.98) drop-shadow(0 18px 28px rgba(6,17,45,.13)); }
+.work-thermal img{ width:100%; height:auto; opacity:.9;
+  filter:saturate(.94) contrast(1.02) drop-shadow(0 18px 30px rgba(0,0,0,.18)); }
 .practice-block{ margin-top:52px; border:1.5px solid var(--ink);
   display:grid; grid-template-columns:1fr 1fr; background:#fff; }
 .qcard{ padding:44px 44px 40px; position:relative; }
@@ -366,6 +361,9 @@ section{ position:relative; }
   text-decoration-color:rgba(255,255,255,.4); text-underline-offset:6px; }
 .case-object-copy p{ margin:24px 0 0; max-width:48ch; color:var(--cream-dim);
   font-size:18px; line-height:1.55; font-weight:300; }
+.case-study .hero-audience .reference-chip{
+  background:#fff; border-color:#fff; color:var(--blue); font-weight:500;
+}
 .case-object-visual{ margin:0; min-height:420px; padding:0; display:flex; flex-direction:column;
   align-items:center; justify-content:center; }
 .case-object-visual img{ width:min(100%,520px); height:auto; object-fit:contain;
@@ -754,9 +752,8 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   .hero-bg-car{ width:128vw; right:-82%; opacity:.18; object-position:14% center; }
   .field-stage{ margin:0 auto; max-width:380px; }
   .hero h1{ font-size:44px; }
-  .practice-intro{ grid-template-columns:1fr; gap:24px; }
-  .practice-thermal{ justify-self:start; width:min(360px,82vw); }
-  .reviewer-questions::before{ background-size:cover; background-position:center; opacity:.08; }
+  .work-intro{ grid-template-columns:1fr; gap:24px; }
+  .work-thermal{ justify-self:start; width:min(360px,82vw); }
   .practice-block{ grid-template-columns:1fr; }
   .qcard + .qcard{ border-left:0; border-top:1.5px solid var(--ink); }
   .case-object{ grid-template-columns:1fr; gap:40px; }
@@ -997,9 +994,6 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
         <p>Phyloop applies the same discipline at both ends of a physics-AI surrogate's life:
         spend solver budget where it changes the answer, then route uncertain cases back to the solver.</p>
       </div>
-      <figure class="practice-thermal" aria-hidden="true">
-        <img src="assets/heat_sink_thermal_sim-transparent.png" alt="" decoding="async" width="576" height="433">
-      </figure>
     </div>
     <div class="practice-block reveal">
       <div class="qcard q-train">
@@ -1120,7 +1114,7 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
         <div class="hero-audience" aria-label="Engagement context">
           <span>feasibility-aware active learning</span>
           <span>surrogate proposes, solver confirms</span>
-          <span>reference available</span>
+          <span class="reference-chip">reference available</span>
         </div>
       </div>
       <figure class="case-object-visual">
@@ -1166,10 +1160,15 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
 <!-- WORK -->
 <section class="sec-pad on-navy" id="work">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Open, reproducible evidence</span>
-      <h2>The same method, different problems, fully reproducible.</h2>
-      <p>Quanscient was client work under NDA, so the detail I can show publicly is limited. The whitepapers below are my own open, fully reproducible studies: the same workflow applied to benchmark-class problems, not Quanscient client data or exact problems, where every number can be checked and re-run.</p>
+    <div class="work-intro reveal">
+      <div class="sec-head">
+        <span class="eyebrow">Open, reproducible evidence</span>
+        <h2>The same method, different problems, fully reproducible.</h2>
+        <p>Quanscient was client work under NDA, so the detail I can show publicly is limited. The whitepapers below are my own open, fully reproducible studies: the same workflow applied to benchmark-class problems, not Quanscient client data or exact problems, where every number can be checked and re-run.</p>
+      </div>
+      <figure class="work-thermal" aria-hidden="true">
+        <img src="assets/heat_sink_thermal_sim-transparent.png" alt="" decoding="async" width="576" height="433">
+      </figure>
     </div>
     <div class="work">
       <article class="work-card is-featured reveal">
@@ -1492,6 +1491,20 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
             <option>Qualification readiness assessment</option>
             <option>Both qualification and budget focus</option>
             <option>Not sure yet — want to talk it through</option>
+          </select>
+        </div>
+
+        <div class="if">
+          <label for="f-domain">Problem domain <span class="opt">optional</span></label>
+          <select id="f-domain" name="problem_domain">
+            <option value="" selected>Select one (optional)</option>
+            <option>Thermal / cooling / CHT</option>
+            <option>Vehicle aerodynamics</option>
+            <option>Aircraft aerodynamics</option>
+            <option>MEMS / microfluidics</option>
+            <option>Structural / FEA</option>
+            <option>General multiphysics</option>
+            <option>Other / not sure</option>
           </select>
         </div>
 
