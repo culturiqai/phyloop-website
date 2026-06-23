@@ -333,6 +333,16 @@ section{ position:relative; }
   text-transform:uppercase; color:var(--blue); margin-bottom:8px; display:block; }
 .case-item p{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.5; }
 .case-item b{ color:var(--ink); }
+.case-story{ margin-top:24px; border-top:1.5px solid var(--ink); padding-top:28px; }
+.case-story h3{ font-family:"Space Grotesk", sans-serif; font-size:30px; line-height:1.12;
+  margin:0; letter-spacing:-.02em; max-width:24ch; }
+.case-story-grid{ margin-top:26px; display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+  border:1px solid var(--line); background:#fff; }
+.case-story-grid div{ padding:22px; min-width:0; }
+.case-story-grid div + div{ border-left:1px solid var(--line); }
+.case-story h4{ margin:0 0 9px; font-family:"IBM Plex Mono", monospace; font-size:10px;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--blue); }
+.case-story p{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.56; }
 
 /* =================================================================
    EVIDENCE / WORK CARDS
@@ -690,6 +700,10 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   .case-item + .case-item{ border-left:0; border-top:1px solid var(--line); }
   .case-item:nth-child(2){ border-top:0; }
   .case-item:nth-child(2n){ border-left:1px solid var(--line); }
+  .case-story-grid{ grid-template-columns:1fr 1fr; }
+  .case-story-grid div + div{ border-left:0; border-top:1px solid var(--line); }
+  .case-story-grid div:nth-child(2){ border-top:0; border-left:1px solid var(--line); }
+  .case-story-grid div:nth-child(4){ border-left:1px solid var(--line); }
   .work{ grid-template-columns:1fr; }
   .work-card{ padding:0; }
   .work-card + .work-card{ border-left:0; border-top:1px solid rgba(255,255,255,.62); }
@@ -776,6 +790,11 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   .case-item{ padding:20px; }
   .case-item:nth-child(2){ border-top:1px solid var(--line); }
   .case-item:nth-child(2n){ border-left:0; }
+  .case-story h3{ font-size:25px; }
+  .case-story-grid{ grid-template-columns:1fr; }
+  .case-story-grid div{ padding:18px; }
+  .case-story-grid div:nth-child(2),
+  .case-story-grid div:nth-child(4){ border-left:0; border-top:1px solid var(--line); }
   .wc-thumb,
   .work-card.is-featured .wc-thumb,
   .work-card.is-secondary .wc-thumb{ height:360px; }
@@ -1059,6 +1078,27 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
       <div class="case-item">
         <span class="ck">Reference</span>
         <p>Andrew Tweedie, Co-CTO &amp; Co-Founder. Available on request.</p>
+      </div>
+    </div>
+    <div class="case-story reveal">
+      <h3>Reconstructing the useful trade-off front without paying for an exhaustive sweep.</h3>
+      <div class="case-story-grid">
+        <div>
+          <h4>Problem</h4>
+          <p>Dense solver sweeps get expensive before a real multiphysics design space is fully explored, so teams fall back on intuition and manual tuning.</p>
+        </div>
+        <div>
+          <h4>Approach</h4>
+          <p>A Gaussian-process surrogate proposed the next high-value simulation, with a feasibility gate to avoid spending runs where the answer could not live.</p>
+        </div>
+        <div>
+          <h4>Result</h4>
+          <p>The design front was reconstructed with roughly an order of magnitude fewer simulations than a dense sweep, with reported front points solver-confirmed.</p>
+        </div>
+        <div>
+          <h4>Boundary</h4>
+          <p>Every checkpoint stated what it proved, where it stopped, and what the client team could re-run after the engagement closed.</p>
+        </div>
       </div>
     </div>
   </div>
