@@ -342,6 +342,10 @@ section{ position:relative; }
   border:1px solid var(--line); background:#fff; }
 .case-story-grid div{ padding:22px; min-width:0; }
 .case-story-grid div + div{ border-left:1px solid var(--line); }
+.case-icon{ width:34px; height:34px; display:flex; align-items:center; justify-content:center;
+  margin-bottom:14px; color:var(--blue); background:var(--paper); border:1px solid var(--line); }
+.case-icon svg{ width:19px; height:19px; stroke:currentColor; stroke-width:1.8;
+  fill:none; stroke-linecap:round; stroke-linejoin:round; }
 .case-story h4{ margin:0 0 9px; font-family:"IBM Plex Mono", monospace; font-size:10px;
   letter-spacing:.18em; text-transform:uppercase; color:var(--blue); }
 .case-story p{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.56; }
@@ -1086,18 +1090,30 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
       <h3>Reconstructing the useful trade-off front without paying for an exhaustive sweep.</h3>
       <div class="case-story-grid">
         <div>
+          <span class="case-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4Z"></path><path d="M12 9v5"></path><path d="M12 17h.01"></path></svg>
+          </span>
           <h4>Problem</h4>
           <p>Dense solver sweeps get expensive before a real multiphysics design space is fully explored, so teams fall back on intuition and manual tuning.</p>
         </div>
         <div>
+          <span class="case-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 17a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path><path d="M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path><path d="M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path><path d="M8.7 12.2 15.4 6.8"></path><path d="M8.7 15.8 15.4 18.2"></path></svg>
+          </span>
           <h4>Approach</h4>
           <p>A Gaussian-process surrogate proposed the next high-value simulation, with a feasibility gate to avoid spending runs where the answer could not live.</p>
         </div>
         <div>
+          <span class="case-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 19h16"></path><path d="M5 16l5-5 4 3 5-8"></path><path d="M16 6h3v3"></path></svg>
+          </span>
           <h4>Result</h4>
           <p>The design front was reconstructed with roughly an order of magnitude fewer simulations than a dense sweep, with reported front points solver-confirmed.</p>
         </div>
         <div>
+          <span class="case-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"></path><path d="m8 12 3 3 5-6"></path></svg>
+          </span>
           <h4>Boundary</h4>
           <p>Every checkpoint stated what it proved, where it stopped, and what the client team could re-run after the engagement closed.</p>
         </div>
