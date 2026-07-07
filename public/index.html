@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phyloop · Solver-backed AI for engineering design</title>
-<meta name="description" content="Phyloop builds surrogate and active-learning workflows that reduce expensive CFD/FEA runs while keeping the solver as the authority, with reproducible evidence your team can run.">
+<title>Phyloop · Surrogate qualification audits for physics AI</title>
+<meta name="description" content="Phyloop runs solver-backed qualification audits for physics-AI surrogates, returning an audit report, runtime gate, case decisions, solver backfill queue, and evidence-gap list.">
 <link rel="icon" type="image/png" href="assets/icon-2-favicon.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
@@ -113,7 +113,7 @@ header.nav.menu-open .nav-toggle span:nth-child(3){ transform:translateY(-6.5px)
 .to-top svg{ width:18px; height:18px; }
 .intent-cta{
   position:fixed; left:24px; bottom:24px; z-index:59; width:min(440px, calc(100vw - 112px));
-  display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:14px;
+  display:none; grid-template-columns:1fr auto auto; align-items:center; gap:14px;
   padding:12px 12px 12px 14px; background:rgba(2,16,55,.92);
   color:#fff; border:1px solid rgba(255,255,255,.28); box-shadow:0 18px 42px rgba(0,0,0,.28);
   backdrop-filter:blur(12px) saturate(140%); opacity:0; pointer-events:none;
@@ -157,7 +157,7 @@ header.nav.menu-open .nav-toggle span:nth-child(3){ transform:translateY(-6.5px)
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/></svg>");
   mix-blend-mode:overlay;
 }
-.hero-bg-car{
+.hero-bg-art{
   position:absolute; z-index:1; right:-34%; top:74px; width:min(92vw,1320px);
   height:calc(100% - 74px); object-fit:cover; object-position:18% center;
   opacity:.24; mix-blend-mode:screen; pointer-events:none;
@@ -199,12 +199,6 @@ header.nav.menu-open .nav-toggle span:nth-child(3){ transform:translateY(-6.5px)
 /* animated loop signature */
 .field-stage{ position:relative; width:100%; max-width:480px; margin-left:auto; }
 #field{ width:100%; height:420px; display:block; }
-
-.hero-meta{ position:relative; z-index:2; margin-top:72px; padding-top:24px;
-  border-top:1px solid var(--line-d); display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
-.hero-meta .m .k{ font-family:"IBM Plex Mono", monospace; font-size:9px; letter-spacing:.18em;
-  text-transform:uppercase; color:var(--sky); margin-bottom:8px; }
-.hero-meta .m .v{ font-size:14px; color:var(--cream); line-height:1.5; font-weight:300; }
 
 /* =================================================================
    SECTION SCAFFOLD
@@ -278,22 +272,25 @@ section{ position:relative; }
 .faq-answer a:hover{ color:var(--deep); }
 
 /* =================================================================
-   TWO QUESTIONS : the loop, made literal
-   Two phases on a closed path: budget governance feeds qualification,
-   qualification feeds the next budget decision.
+   QUALIFICATION WORKFLOW
+   Three concrete steps from context of use to operational gate.
    ================================================================= */
-/* ---- Two questions, one practice : sharp framed block ---- */
 .practice-intro .sec-head{ max-width:60ch; }
-.work-intro{ display:grid; grid-template-columns:minmax(0,60ch) minmax(260px,1fr);
-  gap:64px; align-items:center; }
-.work-intro .sec-head{ max-width:60ch; }
-.work-thermal{ margin:0; justify-self:end; width:min(360px,100%);
-  display:flex; align-items:center; justify-content:center; }
-.work-thermal img{ width:100%; height:auto; opacity:.9;
-  filter:saturate(.94) contrast(1.02) drop-shadow(0 18px 30px rgba(0,0,0,.18)); }
+#work{ padding:92px 0 104px; }
+#work .wrap{ max-width:1420px; }
+.evidence-layout{ display:grid; grid-template-columns:minmax(280px,1fr) minmax(720px,902px);
+  gap:38px; align-items:start; }
+.evidence-copy{ padding-top:10px; }
+.evidence-copy .sec-head{ max-width:52ch; }
+.evidence-head-actions{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:30px; max-width:420px; }
+.evidence-head-actions a{ font-family:"IBM Plex Mono", monospace; font-size:13px; letter-spacing:.06em;
+  color:#fff; background:rgba(255,255,255,.1); padding:17px 18px; text-decoration:none;
+  display:inline-flex; align-items:center; justify-content:center; gap:9px; white-space:normal; text-align:center; }
+.evidence-head-actions a:hover{ background:#fff; color:var(--deep); }
+.evidence-head-actions .primary-link{ background:#fff; color:var(--deep); }
 .practice-block{ margin-top:52px; border:1.5px solid var(--ink);
-  display:grid; grid-template-columns:1fr 1fr; background:#fff; }
-.qcard{ padding:44px 44px 40px; position:relative; }
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:#fff; }
+.qcard{ padding:36px 30px 34px; position:relative; }
 .qcard + .qcard{ border-left:1.5px solid var(--ink); }
 .q-head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px;
   padding-bottom:18px; border-bottom:1.5px solid var(--ink); }
@@ -301,12 +298,23 @@ section{ position:relative; }
   text-transform:uppercase; color:var(--blue); font-weight:500; }
 .qcard .qno{ font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.12em;
   color:var(--muted); }
-.qcard h3{ font-family:"Space Grotesk", sans-serif; font-weight:600; font-size:28px;
+.qcard h3{ font-family:"Space Grotesk", sans-serif; font-weight:600; font-size:26px;
   line-height:1.1; letter-spacing:-.02em; margin:26px 0 0; color:var(--ink); }
-.qcard p{ font-size:15px; line-height:1.6; color:var(--muted); margin:16px 0 0; max-width:42ch; }
-.q-visual{ width:min(100%,270px); aspect-ratio:1; margin:24px 0 0;
+.qcard p{ font-size:15px; line-height:1.6; color:var(--muted); margin:16px 0 0; max-width:none; }
+.q-visual{ width:100%; aspect-ratio:16/10; margin:24px 0 0;
   border:1px solid var(--line); background:var(--paper);
   display:flex; align-items:center; justify-content:center; overflow:hidden; padding:14px; }
+.workflow-svg{ width:100%; height:100%; display:block; }
+.workflow-svg text{ font-family:"IBM Plex Mono", monospace; fill:var(--ink); letter-spacing:0; }
+.workflow-svg .soft{ fill:var(--muted); font-size:8.5px; text-transform:uppercase; }
+.workflow-svg .label{ font-size:9.5px; font-weight:700; }
+.workflow-svg .grid{ stroke:#d7e0ef; stroke-width:1; }
+.workflow-svg .line{ stroke:var(--blue); stroke-width:2.2; fill:none; }
+.workflow-svg .ink-line{ stroke:var(--ink); stroke-width:1.5; fill:none; }
+.workflow-svg .box{ fill:#fff; stroke:#aebbd0; stroke-width:1.2; }
+.workflow-svg .blue-fill{ fill:var(--blue); }
+.workflow-svg .green-fill{ fill:#12a56b; }
+.workflow-svg .amber-fill{ fill:#d97706; }
 .q-reduction-svg,
 .q-coverage-svg{ width:100%; height:100%; display:block; }
 .q-reduction-svg text,
@@ -333,204 +341,56 @@ section{ position:relative; }
   text-transform:uppercase; color:var(--ink); margin-bottom:12px;
   display:flex; align-items:center; gap:10px; }
 .q-method .ml::after{ content:""; flex:1; height:1px; background:var(--line); }
-.pipe{ display:flex; align-items:center; flex-wrap:wrap; gap:7px 9px; }
+.pipe{ display:flex; align-items:center; flex-wrap:nowrap; gap:7px; overflow-x:auto; padding-bottom:2px; }
 .pipe .step{ font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:0;
-  color:var(--ink); background:var(--paper); border:1px solid var(--line);
+  flex:0 0 auto; color:var(--ink); background:var(--paper); border:1px solid var(--line);
   padding:8px 11px; white-space:nowrap; }
 .pipe .step.terminal{ background:var(--blue); border-color:var(--blue); color:#fff; }
-.pipe .arr{ font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--blue); line-height:1; }
+.pipe .arr{ flex:0 0 auto; font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--blue); line-height:1; }
 
 /* =================================================================
-   CASE STUDY
+   EVIDENCE / EMBEDDED REPORT
    ================================================================= */
-.case-study{ background:var(--navy); color:var(--cream); overflow:hidden; }
-.case-study::before{
-  content:""; position:absolute; inset:0; z-index:0;
-  background-image:
-    radial-gradient(100% 70% at 80% 10%, rgba(255,255,255,.12), transparent 54%),
-    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
-  background-size:auto,40px 40px,40px 40px;
-}
-.case-study .wrap{ position:relative; z-index:1; }
-.case-object{ display:grid; grid-template-columns:1.08fr .92fr; gap:56px; align-items:center; }
-.case-object-copy .eyebrow{ color:var(--sky); }
-.case-object-copy h2{ font-family:"Space Grotesk", sans-serif; font-weight:400; font-size:46px;
-  line-height:1.06; letter-spacing:-.02em; margin:24px 0 0; color:var(--cream); max-width:20ch; }
-.case-object-copy h2 em{ font-style:normal; color:#fff; font-weight:500; text-decoration:underline;
-  text-decoration-color:rgba(255,255,255,.4); text-underline-offset:6px; }
-.case-object-copy p{ margin:24px 0 0; max-width:48ch; color:var(--cream-dim);
-  font-size:18px; line-height:1.55; font-weight:300; }
-.case-study .hero-audience .reference-chip{
-  background:#fff; border-color:#fff; color:var(--blue); font-weight:500;
-}
-.case-object-visual{ margin:0; min-height:420px; padding:0; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; }
-.case-object-visual img{ width:min(100%,520px); height:auto; object-fit:contain;
-  filter:drop-shadow(0 18px 34px rgba(0,0,0,.28)); }
-.case-story{ position:relative; margin-top:72px; padding:48px 0 54px; color:var(--ink); }
-.case-story::before{ content:""; position:absolute; top:0; bottom:0; left:50%; width:100vw;
-  transform:translateX(-50%); background:#fff; z-index:0; }
-.case-story-lede{ position:relative; z-index:1; margin:0 0 58px; max-width:78ch;
-  font-family:"Open Sans", sans-serif; font-size:17px; line-height:1.68;
-  font-weight:400; color:var(--muted); }
-.case-story-grid{ position:relative; z-index:1; display:grid; grid-template-columns:repeat(4,1fr); gap:0; }
-.case-story-grid div{ padding:0 24px; min-width:0; }
-.case-story-grid div:first-child{ padding-left:0; }
-.case-story-grid div:last-child{ padding-right:0; }
-.case-story-grid div + div{ border-left:1px solid var(--line); }
-.case-icon{ width:34px; height:34px; display:flex; align-items:center; justify-content:center;
-  margin-bottom:14px; color:var(--blue); background:var(--paper); border:1px solid var(--line); }
-.case-icon svg{ width:19px; height:19px; stroke:currentColor; stroke-width:1.8;
-  fill:none; stroke-linecap:round; stroke-linejoin:round; }
-.case-story-grid h4{ margin:0 0 9px; font-family:"IBM Plex Mono", monospace; font-size:10px;
-  letter-spacing:.18em; text-transform:uppercase; color:var(--blue); }
-.case-story-grid p{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.56; }
-
-/* =================================================================
-   EVIDENCE / WORK CARDS
-   ================================================================= */
-.work{
-  display:grid; grid-template-columns:minmax(0,1.18fr) minmax(280px,.82fr); gap:0; margin-top:54px;
-  border-top:1px solid rgba(255,255,255,.55);
-  border-bottom:1px solid rgba(255,255,255,.38);
-}
-.work-card{
-  position:relative; padding:0 34px; min-width:0;
-}
-.work-card:first-child{ padding-left:0; }
-.work-card:last-child{ padding-right:0; }
-.work-card + .work-card{ border-left:1px solid rgba(255,255,255,.62); }
-.work-card.is-featured .wc-thumb{ height:500px; gap:40px; }
-.work-card.is-featured .wc-thumb-caption .tc-k{ background:var(--sky); border-color:var(--sky);
-  color:var(--deep); }
-.work-card.is-featured .wc-thumb-caption .tc-title{ font-size:31px; }
-.work-card.is-featured .tc-foot-title{ font-size:17px; }
-.work-card.is-secondary{ opacity:.88; display:flex; flex-direction:column; justify-content:flex-end; }
-.work-card.is-secondary .wc-thumb{ height:390px; gap:24px; width:100%; }
-.work-card.is-secondary .wc-cover-frame{ height:88%; }
-.work-card.is-secondary .wc-thumb-caption .tc-k{ background:rgba(255,255,255,.9); }
-.work-card.is-secondary .wc-thumb-caption .tc-title{ font-size:22px; }
-.work-card.is-secondary .tc-foot-title{ font-size:13.5px; }
-.work-card.is-secondary .tc-stats span{ font-size:9px; }
-.wc-thumb{
-  position:relative; display:flex; align-items:center; justify-content:center; height:440px;
-  overflow:visible; text-decoration:none;
-}
-.wc-thumb[href]::after{
-  content:"Open PDF →"; position:absolute; right:18px; bottom:18px; z-index:2;
-  font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.08em;
-  color:#fff; background:rgba(2,16,55,.72); border:1px solid rgba(255,255,255,.34);
-  padding:9px 11px; opacity:0; transform:translateY(8px); transition:opacity .25s, transform .25s;
-}
-.wc-thumb-pdf{
-  justify-content:flex-start; gap:34px; padding:30px 0;
-  background:
-    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px),
-    transparent;
-  background-size:34px 34px;
-}
-.wc-cover-frame{
-  height:100%; aspect-ratio:720/1019; flex:0 0 auto; display:block; overflow:hidden;
-  border:1px solid rgba(255,255,255,.28); box-shadow:0 18px 34px rgba(0,0,0,.28);
-  background:#061742;
-}
-.wc-cover-frame[href]{ text-decoration:none; }
-.wc-cover-frame[href]:focus-visible{ outline:2px solid var(--sky); outline-offset:4px; }
-.wc-thumb-caption{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
-.wc-thumb-caption .tc-k{
-  font-family:"IBM Plex Mono", monospace; font-size:10.5px; letter-spacing:.16em;
-  text-transform:uppercase; color:var(--deep); background:#fff; border:1px solid #fff;
-  padding:8px 10px; white-space:nowrap;
-}
-.wc-thumb-caption .tc-title{
-  font-family:"Space Grotesk", sans-serif; font-size:26px; line-height:1.05;
-  letter-spacing:-.01em; color:#fff; margin-top:8px;
-}
-.wc-thumb-caption .tc-sub{
-  font-family:"IBM Plex Mono", monospace; font-size:11px; line-height:1.45;
-  letter-spacing:.04em; color:var(--cream-dim);
-}
-.tc-foot-title{
-  margin-top:16px; font-family:"Space Grotesk", sans-serif; font-size:15px; line-height:1.25;
-  letter-spacing:0; color:#fff;
-}
-.tc-stats{ display:flex; flex-wrap:wrap; gap:6px; margin-top:5px; }
-.tc-stats span{
-  font-family:"IBM Plex Mono", monospace; font-size:9.5px; letter-spacing:.03em;
-  color:var(--cream-dim); border:1px solid rgba(255,255,255,.2); padding:5px 7px;
-  background:rgba(255,255,255,.03);
-}
-.tc-action-row{ display:flex; flex-wrap:wrap; gap:8px 14px; margin-top:8px; }
-.tc-action-row a{
-  font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.05em;
-  color:var(--sky); text-decoration:none; display:inline-flex; align-items:center; gap:6px;
-}
-.tc-action-row a:hover{ color:#fff; }
-.tc-action-row .gh-mark{ width:13px; height:13px; flex:0 0 auto; }
-.tc-action-row .evidence-link{
-  font-size:12.5px; color:#fff; gap:8px; padding:8px 10px;
-  border:1px solid rgba(255,255,255,.38); background:rgba(255,255,255,.1);
-  box-shadow:0 0 0 1px rgba(11,81,247,.16) inset;
-}
-.tc-action-row .evidence-link .gh-mark{ width:16px; height:16px; }
-.tc-action-row .evidence-link:hover{
-  color:var(--deep); background:#fff; border-color:#fff;
-}
-.wc-thumb img{
-  width:100%; height:100%; display:block; object-fit:cover; object-position:center center;
-  transition:transform .38s ease, filter .38s ease;
-}
-.work-card:hover .wc-thumb[href]::after,
-.wc-thumb[href]:hover::after,
-.wc-thumb[href]:focus-visible::after{ opacity:1; transform:translateY(0); }
-.work-card:hover .wc-thumb[href] img,
-.wc-thumb[href]:hover img,
-.wc-thumb[href]:focus-visible img,
-.wc-cover-frame[href]:hover img,
-.wc-cover-frame[href]:focus-visible img{ transform:scale(1.055); filter:brightness(1.08) contrast(1.04); }
-.wc-body{ min-width:0; padding:26px 28px 28px; }
-.wc-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
-.wc-ref{ font-family:"IBM Plex Mono", monospace; font-size:10px; letter-spacing:.16em;
+.evidence-k{ font-family:"IBM Plex Mono", monospace; font-size:10px; letter-spacing:.18em;
   text-transform:uppercase; color:var(--sky); }
-.wc-badge{ font-family:"IBM Plex Mono", monospace; font-size:9px; letter-spacing:.12em;
-  text-transform:uppercase; color:#7ee0a8; border:1px solid rgba(126,224,168,.35);
-  padding:4px 9px; border-radius:20px; white-space:nowrap; }
-.wc-badge-muted{ color:var(--sky); border-color:rgba(205,221,255,.35); }
-.work-card h3{ font-family:"Space Grotesk", sans-serif; font-weight:500; font-size:23px;
-  line-height:1.18; letter-spacing:-.01em; color:var(--cream); margin:20px 0 0; }
-.work-card .desc{ font-size:14px; color:var(--cream-dim); margin:14px 0 0; font-weight:300;
-  line-height:1.55; max-width:42ch; }
-.wc-stats{ display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
-.wc-stats span{ font-family:"IBM Plex Mono", monospace; font-size:10.5px; letter-spacing:.03em;
-  color:var(--cream); border:1px solid rgba(255,255,255,.2); padding:6px 9px;
-  background:rgba(255,255,255,.04); }
-.checks{ list-style:none; padding:0; margin:20px 0 0;
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 18px; }
-.checks li{ position:relative; padding-left:24px; margin:0; }
-.checks li:last-child{ margin-bottom:0; }
-.checks li::before{ content:"✓"; position:absolute; left:0; top:1px; color:var(--sky);
-  font-weight:700; font-size:13px; }
-.checks li b{ display:block; color:#fff; font-weight:500; font-size:13.5px; letter-spacing:.01em;
-  margin-bottom:2px; }
-.checks li span{ display:block; color:var(--cream-dim); font-size:12.5px; line-height:1.45;
-  font-weight:300; }
-.wc-links{ display:flex; flex-wrap:wrap; gap:18px; margin-top:20px; padding-top:18px; border-top:1px solid var(--line-d); }
-.wc-links a{ font-family:"IBM Plex Mono", monospace; font-size:12px; letter-spacing:.04em;
-  color:var(--sky); display:inline-flex; align-items:center; gap:7px; transition:gap .2s; }
-.wc-links a:hover{ gap:11px; }
-.wc-links .muted-link{ color:var(--cream-dim); }
+.gh-mark{ width:15px; height:15px; flex:0 0 auto; }
+.method-thumb{ display:grid; grid-template-columns:150px minmax(0,1fr); align-items:end; gap:24px;
+  color:#fff; text-decoration:none; margin-top:34px; max-width:560px; }
+.method-thumb img{ width:150px; max-width:100%; display:block;
+  filter:drop-shadow(0 20px 34px rgba(0,0,0,.32)); }
+.method-thumb h3{ font-family:"Space Grotesk", sans-serif; font-weight:500; font-size:25px;
+  line-height:1.08; letter-spacing:-.01em; color:#fff; margin:12px 0 0; }
+.method-thumb p{ color:var(--cream-dim); font-size:14px; line-height:1.5; margin:11px 0 0; }
+.report-panel{ justify-self:end; width:100%; max-width:902px; }
+.report-toolbar{ display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:14px; }
+.report-actions{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
+.report-actions a{ font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.04em;
+  color:#fff; text-decoration:none; background:rgba(255,255,255,.1); padding:11px 13px; }
+.report-actions .primary-link{ background:#fff; color:var(--deep); }
+.report-frame{ width:100%; height:min(760px,calc(100vh - 170px)); min-height:620px;
+  border:0; display:block; background:#fff;
+  box-shadow:0 24px 70px rgba(0,0,0,.32); }
 
 /* =================================================================
-   CLAIM BOUNDARY
+   AUDIT BOUNDARY
    ================================================================= */
+.audit-boundary{ background:#05070d; color:var(--cream); overflow:hidden; }
+.audit-boundary::before{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    radial-gradient(82% 94% at 82% 18%, rgba(11,81,247,.18), transparent 58%),
+    radial-gradient(90% 90% at 0% 100%, rgba(2,16,55,.42), transparent 54%),
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size:auto,auto,40px 40px,40px 40px; }
+.audit-boundary .wrap{ position:relative; z-index:1; }
 .boundary{ display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start; }
 .boundary-lead .eyebrow{ margin-bottom:18px; }
 .boundary-lead h2{ font-family:"Space Grotesk", sans-serif; font-weight:500; font-size:38px;
   line-height:1.12; letter-spacing:-.015em; margin:0; color:var(--ink); }
 .boundary-lead .lead{ font-family:"Open Sans", sans-serif; font-size:16px; line-height:1.65;
   font-weight:400; color:var(--muted); margin:22px 0 0; max-width:46ch; }
+.audit-boundary .boundary-lead h2{ color:#fff; }
+.audit-boundary .boundary-lead .lead{ color:var(--cream-dim); }
 /* claim register : a typed list, hard rules, counter */
 .claim-ledger{ list-style:none; counter-reset:cl; margin:6px 0 0; padding:0;
   border-top:1.5px solid var(--ink); }
@@ -545,6 +405,14 @@ section{ position:relative; }
 .claim-ledger li.neg::before{ color:var(--ink); }
 .claim-ledger li.neg .ck{ color:var(--blue); }
 .claim-ledger li.neg{ border-bottom:1.5px solid var(--ink); }
+.audit-boundary .claim-ledger{ border-top-color:rgba(255,255,255,.72); }
+.audit-boundary .claim-ledger li{ border-bottom-color:rgba(255,255,255,.18); }
+.audit-boundary .claim-ledger li::before{ color:var(--sky); }
+.audit-boundary .claim-ledger .ck{ color:#fff; }
+.audit-boundary .claim-ledger p{ color:var(--cream-dim); }
+.audit-boundary .claim-ledger li.neg{ border-bottom-color:rgba(255,255,255,.72); }
+.audit-boundary .claim-ledger li.neg::before{ color:#fff; }
+.audit-boundary .claim-ledger li.neg .ck{ color:var(--sky); }
 
 /* =================================================================
    QUOTE
@@ -627,24 +495,6 @@ section{ position:relative; }
   color:var(--ink); background:#fff; border:1px solid var(--line); padding:6px 10px;
   white-space:nowrap; }
 
-
-/* =================================================================
-   VOCABULARY : sharp monospace index
-   ================================================================= */
-.vocab{ margin-top:46px; border-top:1.5px solid var(--ink); }
-.vocab-grid{ display:grid; grid-template-columns:repeat(3,1fr); }
-.vocab-grid .vc{ position:relative; padding:18px 20px 18px 0;
-  border-bottom:1px solid var(--line); }
-/* vertical separators between the 3 columns */
-.vocab-grid .vc:not(:nth-child(3n)){ border-right:1px solid var(--line); padding-right:24px; }
-.vocab-grid .vc:not(:nth-child(3n)){ }
-.vocab-grid .vc{ padding-left:24px; }
-.vocab-grid .vc:nth-child(3n+1){ padding-left:0; }
-.vc .vi{ font-family:"IBM Plex Mono", monospace; font-size:9.5px; letter-spacing:.12em;
-  color:var(--blue); display:block; margin-bottom:6px; }
-.vc .vt{ font-family:"IBM Plex Mono", monospace; font-size:14px; letter-spacing:0;
-  color:var(--ink); line-height:1.3; }
-
 /* =================================================================
    CTA / CONTACT
    ================================================================= */
@@ -658,18 +508,19 @@ section{ position:relative; }
     linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
   background-size:auto,auto,40px 40px,40px 40px; pointer-events:none; }
-.cta-layout{ position:relative; z-index:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,.72fr);
-  gap:64px; align-items:center; }
-.cta-in{ text-align:left; max-width:760px; margin:0; }
+.cta-layout{ position:relative; z-index:2; min-height:520px; }
+.cta-in{ position:relative; z-index:2; text-align:left; max-width:1040px; margin:0; }
 .cta h2{ font-family:"Space Grotesk", sans-serif; font-weight:400; font-size:42px;
   line-height:1.1; letter-spacing:-.02em; margin:18px 0 0; color:var(--cream); }
 .cta p{ font-size:16.5px; color:var(--cream-dim); margin:18px 0 0; max-width:60ch; font-weight:300; }
-.cta .field-stage{ max-width:430px; margin:0 0 0 auto; opacity:.92; }
-.cta #field{ height:340px; }
-.cta .engage{ display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin:48px 0 0;
-  text-align:left; border:1.5px solid rgba(255,255,255,.5); }
-.cta .eng{ padding:26px 26px 30px; position:relative; }
-.cta .eng + .eng{ border-left:1.5px solid rgba(255,255,255,.5); }
+.cta .field-stage{ position:absolute; z-index:1; right:-30px; top:96px; width:min(52vw,620px);
+  max-width:none; margin:0; opacity:.30; pointer-events:none; }
+.cta #field{ height:430px; }
+.cta .engage{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin:72px 0 0;
+  text-align:left; border:0; }
+.cta .eng{ min-height:260px; padding:28px 30px 30px; position:relative; display:flex;
+  flex-direction:column; background:rgba(2,16,55,.16); border:1.5px solid rgba(255,255,255,.42); }
+.cta .eng + .eng{ border-left:1.5px solid rgba(255,255,255,.42); }
 .cta .eng .num{ font-family:"Space Grotesk", sans-serif; font-size:34px; font-weight:600;
   line-height:1; color:#fff; letter-spacing:-.02em; }
 .cta .eng .n{ font-family:"IBM Plex Mono", monospace; font-size:10px; letter-spacing:.2em;
@@ -677,7 +528,7 @@ section{ position:relative; }
   padding-top:14px; border-top:1px solid rgba(255,255,255,.22); }
 .cta .eng .t{ font-size:14.5px; color:var(--cream-dim); line-height:1.5; font-weight:300; }
 .package-link{
-  display:inline-flex; margin-top:18px; font-family:"IBM Plex Mono", monospace; font-size:11px;
+  display:inline-flex; margin-top:auto; font-family:"IBM Plex Mono", monospace; font-size:11px;
   letter-spacing:.05em; color:var(--deep); background:#fff; border:1px solid rgba(255,255,255,.82);
   padding:10px 12px; box-shadow:0 12px 28px rgba(0,0,0,.16);
   transition:background .2s, color .2s, border-color .2s, transform .2s;
@@ -749,47 +600,22 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
 @media (max-width:900px){
   .sec-pad{ padding:80px 0; }
   .hero-grid{ grid-template-columns:1fr; gap:40px; }
-  .hero-bg-car{ width:128vw; right:-82%; opacity:.18; object-position:14% center; }
+  .hero-bg-art{ width:128vw; right:-82%; opacity:.18; object-position:14% center; }
   .field-stage{ margin:0 auto; max-width:380px; }
   .hero h1{ font-size:44px; }
-  .work-intro{ grid-template-columns:1fr; gap:24px; }
-  .work-thermal{ justify-self:start; width:min(360px,82vw); }
   .practice-block{ grid-template-columns:1fr; }
   .qcard + .qcard{ border-left:0; border-top:1.5px solid var(--ink); }
-  .case-object{ grid-template-columns:1fr; gap:40px; }
-  .case-object-visual{ min-height:320px; justify-content:flex-start; }
-  .case-story-grid{ grid-template-columns:1fr 1fr; }
-  .case-story-grid div{ padding:0 18px; }
-  .case-story-grid div + div{ border-left:0; }
-  .case-story-grid div:nth-child(2),
-  .case-story-grid div:nth-child(4){ border-left:1px solid var(--line); }
-  .work{ grid-template-columns:1fr; }
-  .work-card{ padding:0; }
-  .work-card + .work-card{ border-left:0; border-top:1px solid rgba(255,255,255,.62); }
-  .work-card.is-featured,
-  .work-card.is-secondary{ opacity:1; }
-  .work-card.is-featured .wc-thumb,
-  .work-card.is-secondary .wc-thumb{ height:420px; gap:28px; }
-  .work-card.is-secondary .wc-cover-frame{ height:100%; }
-  .work-card.is-featured .wc-thumb-caption .tc-title,
-  .work-card.is-secondary .wc-thumb-caption .tc-title{ font-size:26px; }
-  .work-card.is-featured .tc-foot-title,
-  .work-card.is-secondary .tc-foot-title{ font-size:15px; }
   .boundary{ grid-template-columns:1fr; gap:28px; }
   .about-grid{ grid-template-columns:1fr; gap:28px; }
   .about-body{ display:flex; flex-direction:column; }
   .about-marks{ order:-1; margin-top:0; margin-bottom:24px; }
   .about-marks .am{ grid-template-columns:1fr; gap:6px; }
   .about-tooling{ grid-template-columns:1fr; gap:10px; }
-  .cta-layout{ grid-template-columns:1fr; gap:34px; }
-  .cta .field-stage{ margin:0; max-width:380px; }
+  .cta-layout{ min-height:auto; }
+  .cta .field-stage{ display:none; }
   .cta .engage{ grid-template-columns:1fr; }
-  .cta .eng + .eng{ border-left:0; border-top:1.5px solid rgba(255,255,255,.5); }
+  .cta .eng + .eng{ border-left:1.5px solid rgba(255,255,255,.42); border-top:1.5px solid rgba(255,255,255,.42); }
   .quote blockquote{ font-size:26px; }
-  .vocab-grid{ grid-template-columns:1fr 1fr; }
-  .vocab-grid .vc{ padding-left:24px !important; border-right:1px solid var(--line); }
-  .vocab-grid .vc:nth-child(2n){ border-right:0; }
-  .vocab-grid .vc:nth-child(2n+1){ padding-left:0 !important; }
   .nav-links{ display:none; }
   .nav-cta{ display:none; }
   .nav-toggle{ display:flex; }
@@ -814,6 +640,11 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   }
   .section-cta{ align-items:flex-start; }
 }
+@media (max-width:1120px){
+  .evidence-layout{ grid-template-columns:1fr; gap:42px; }
+  .report-panel{ justify-self:start; max-width:none; }
+  .report-actions{ justify-content:flex-start; }
+}
 @media (max-width:560px){
   .wrap{ padding:0 20px; }
   .sec-pad{ padding:68px 0; }
@@ -827,7 +658,6 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   .btn{ width:100%; justify-content:center; padding:12px 16px; }
   .hero-audience{ font-size:9.5px; gap:6px; }
   .hero-audience span{ padding:5px 7px; }
-  .hero-meta{ margin-top:48px; gap:18px; }
   .sec-head h2{ font-size:30px; }
   .sec-head p{ font-size:16px; line-height:1.6; }
   .section-cta{ flex-direction:column; gap:14px; margin-top:28px; padding-top:18px; }
@@ -847,42 +677,16 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   .q-method{ margin-top:24px; }
   .pipe{ gap:6px; }
   .pipe .step{ font-size:10px; padding:7px 9px; }
-  .case-object-copy h2{ font-size:35px; max-width:14ch; }
-  .case-object-copy p{ font-size:16px; line-height:1.55; }
-  .case-object-visual{ min-height:250px; }
-  .case-story{ margin-top:48px; }
-  .case-story-lede{ font-size:15.5px; line-height:1.62; margin-bottom:40px; }
-  .case-story-grid{ grid-template-columns:1fr; }
-  .case-story-grid div{ padding:0; }
-  .case-story-grid div + div,
-  .case-story-grid div:nth-child(2),
-  .case-story-grid div:nth-child(4){ border:0; }
-  .wc-thumb,
-  .work-card.is-featured .wc-thumb,
-  .work-card.is-secondary .wc-thumb{ height:360px; }
-  .wc-thumb-pdf{ align-items:center; gap:16px; padding:18px 0; }
-  .wc-cover-frame,
-  .work-card.is-secondary .wc-cover-frame{
-    width:clamp(140px,46%,170px); height:auto; aspect-ratio:720/1019;
-  }
-  .wc-thumb-caption{ flex:1 1 0; width:auto; gap:6px; }
-  .wc-thumb-caption .tc-k{ white-space:normal; font-size:9px; letter-spacing:.12em; padding:6px 7px; }
-  .work-card.is-featured .wc-thumb-caption .tc-title,
-  .work-card.is-secondary .wc-thumb-caption .tc-title,
-  .wc-thumb-caption .tc-title{ font-size:20px; line-height:1.08; }
-  .wc-thumb-caption .tc-sub{ font-size:10px; }
-  .work-card.is-featured .tc-foot-title,
-  .work-card.is-secondary .tc-foot-title,
-  .tc-foot-title{ font-size:13px; line-height:1.22; margin-top:10px; }
-  .tc-stats{ gap:5px; }
-  .tc-stats span,
-  .work-card.is-secondary .tc-stats span{ font-size:8.5px; padding:4px 6px; }
-  .tc-action-row{ width:100%; flex-direction:column; gap:6px; margin-top:6px; }
-  .tc-action-row a{ font-size:10px; }
-  .tc-action-row .evidence-link{
-    width:100%; justify-content:center; font-size:10.5px; padding:7px 8px; gap:7px;
-  }
-  .tc-action-row .evidence-link .gh-mark{ width:14px; height:14px; }
+  #work{ padding:72px 0 82px; }
+  .evidence-head-actions{ max-width:none; }
+  .evidence-head-actions a{ justify-content:center; text-align:center; white-space:normal; }
+  .method-thumb{ grid-template-columns:1fr; gap:18px; margin-bottom:32px; }
+  .method-thumb img{ width:130px; }
+  .method-thumb h3{ font-size:24px; }
+  .report-toolbar{ align-items:flex-start; flex-direction:column; }
+  .report-actions{ flex-direction:column; align-items:stretch; width:100%; }
+  .report-actions a{ text-align:center; }
+  .report-frame{ height:620px; min-height:0; }
   .boundary-lead h2{ font-size:30px; }
   .boundary-lead .lead{ font-size:15.5px; }
   .claim-ledger li{ padding:18px 0 18px 42px; }
@@ -890,29 +694,18 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   .about-lead h2{ font-size:30px; }
   .about-photo{ max-width:260px; }
   .about-body p:first-child{ font-size:18px; }
-  .checks{ grid-template-columns:1fr; }
-  .hero-meta{ grid-template-columns:1fr; }
-  .vocab{ margin-top:34px; }
-  .vocab-grid .vc{ padding-top:15px; padding-bottom:15px; }
   .cta-hero{ padding:72px 0 54px; }
   .cta h2{ font-size:32px; }
-  .cta .engage{ margin:36px 0; }
+  .cta .engage{ margin:46px 0 0; }
   .cta .eng{ padding:22px 22px 24px; }
   .intake-band{ padding:58px 0 70px; }
   .intake-head h3{ font-size:28px; }
   .package-link{ width:100%; justify-content:center; }
   .if-row{ grid-template-columns:1fr; gap:0; }
   .submitbtn{ width:100%; justify-content:center; padding:13px 18px; }
-  .vocab-grid{ grid-template-columns:1fr; }
-  .vocab-grid .vc{ padding-left:0 !important; border-right:0 !important; }
   .foot-in{ align-items:flex-start; }
   .to-top{ right:18px; bottom:18px; width:42px; height:42px; }
-  .intent-cta{
-    left:18px; right:18px; bottom:72px; width:auto; grid-template-columns:1fr auto;
-    gap:10px; padding:12px;
-  }
-  .intent-cta a{ grid-column:1 / -1; text-align:center; }
-  .intent-close{ align-self:start; }
+  .intent-cta{ display:none; }
 }
 @media (prefers-reduced-motion:reduce){
   *{ animation:none !important; transition:none !important; }
@@ -929,14 +722,13 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
       <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABBIAAADUCAYAAAAhpgB8AAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAR50lEQVR4nO3dbXPqOBIGUDN1//9fZj9kqRACQTaW1N06p2ort2b2Zmy1Xh8MXK7X6wYAAADQ4r/ZFwAAAADkIUgAAAAAmgkSAAAAgGaCBAAAAKCZIAEAAABoJkgAAAAAmgkSAAAAgGaCBAAAAKCZIAEAAABoJkgAAAAAmgkSAAAAgGaCBAAAAKCZIAEAAABoJkgAAAAAmgkSAAAAgGaCBAAAAKCZIAEAAABoJkgAAAAAmgkSAAAAgGaCBAAAAKCZIAEAAABoJkgAAAAAmgkSAAAAgGaCBAAAAKCZIAEAAABoJkgAAAAAmgkSAAAAgGaCBAAAAKCZIAEAAABoJkgAAAAAmv2bfQEAAKRzPen3XE76PfRxVp23Ta2hFEECAADvnHmgfPd7HTjn6VXnZ79bnSExQQIAAPd6Hib3/vcdNvuaWWt1hsSyBwmzF7oMTMzfWvuLNhsne01arj/qtVf3rjaR65J9XJBT1D2VV7HPpc61Ra1vFPrViS7Xa8r+lvKig1h1AO3tM6u20yhHxnC0muhTMWWvS/brJ5fM+yl9v13mOm+bWr9y3b7bJnuNZ9K/DsoYJKS74MBWGDif9JcV2meGCjU5eg9Rrr+yzCGVfsUo1fZSxsBv1Wp8o9a/Va31DPrXDtmChFQXm0jVQXNGf6naNrNUqMmn9zD7+qvKXpcKY4PYVthDGQNr1Hnb1PpmlXqPpn81yBQkpLnQ5CoNHF9NFUuFr5DSp2LKXpfs109sK+6fVhwLK9Z529as9c2qNR9t5T72p+wftsj5bpNS9kFjcuVs+lR99+83hQpWnbdW+jaAVWt8U2XfSlz62Av/zb6ARqtPkjNo82/agrPpU+fJ3pZnXn/2tuA8101/uKnaDmr802ptsdr9RqDNH2QJEpjjuuVcqLJdL/tVqHGFe5hNG8JPGdfsEaq1S6V7OZN2obdqc8lHBAkA81iMjuvVdmpCVvrue9nbyCHmvawvgpGL/rX5jATaeX8QK7NgAFGZn/bJuJ9RY4jncS5Z7nOWPJHAXhYzVtRzYfDKyX7aC8wdn8rSfhmuMaosNSa3jOHkKQQJHGFSBmbpPf8stxGAxdnT1KfG9HZ9+LkEQQJHLTVQYABj6j1tBF+MhXNFbc+o15WRtqQ3b22AHUzKcC5j6jVtA1+Mhfo8kt+HNqW3pfpYliBhqXQnmaUGDEsbNQ8ZU/NYa4jKJ9H3N7tt1XiMKu1rvYqrSh97K0uQsG0GTGTLDBiWJ0yYQ3sAIzjIr0Gd6W2J/pUpSABYyRKLUINR7SCsJiIHnjlGt7kaz5G93a1bsWXvX29lCxIMmLjKDxb4P/PQOEIEYBb7mjVkr7P1i2myBQnbZsBEln0yhlbe4tCfEIGVeRIhhhE1UGc+ZR2Lq/T4/jf7Ag66DZjSxUlqua8+YVmXbdwmc7UxJUSAfFrGk33bT1nb412ts91XhXXW2YjhsgYJN9kH/dlMHjCWMOF85jFWl2UMHJmT/vo7Ue/7dl1nz8FR7/fe0Xt+9fci33OVdbbCPZwlSn+r0rd+yR4k8NOzTjpjEJUdMPB/931cmJCPdiSqKBvfe6PGy+N/J2JbnCXqvfWq9f39Rq5zr9CIOSIFWiX3cIKE+jzqBOcrtxhMdL+4mqcghghz3P01RJgbzjpkRriXm1kh0at/F6ltqGvWnqNcmJDxwxY55rKN7bwWA1biwxePG72gl1rEKSPShytGGyNR2qWaaHXetjjXpM+t4bKNPx+VIkhYjwEDfQgTjhMiwFyRN9T3byOLcH3XF3/e+3dnidKOr0S5vgi1Yhx7uAMECesaMWBKDRZoYCHar9K9wBEzx0CUQ9s7908uRbjmI29ziFDn2e22R7brJT/9bSdBwtoMGDifMKHdyHsw38FPGcfE5eHPM+/h+uR/f/1/Z8n+GTQz65y1zTgu47w4jSCB3gPGJMyKLESxqAdRWSM/NztQuF3DK7Nq/Ngus9voEzOfRDFG1zHqWzvK9ClBAkBemRcjn4vA6maM34yPuLea/XTCs382M0SoZHYgknmtpd3sfpaOIIFtk7xBD97i8JoQAcZbYTzMvseWtzn0NrsNRljhHplPP3tDkMCNwQLnEyb8lulaoZfR42ClNb7qExctVrpvX2tOZiX6kyCBeystQDCKMGEO8xl8MRbWoM5wPuPqD4IEHhkwcD5hwtjHfc1jRObbSsZY6cmEVe7zmZXvnTF69bHIe7YmggRGST9Y4EM2O2NoZ/hiLHyp3g6XzR5LWA8TCBIAaom40fEkAnwxFjjL/RMX6q0N6Ev/ekKQwDMGC/Sx4qsmDk4wlrHw03Wr1ybV7ucsI9ol0voKUwkSAMZaMUwAxoxJB8zfqr1qX+U+MrO+wiZIAJhhlY2gpxGASMwV9akxvfToW6lDKUECr5iIoa/qj2AKEeCbpxE4gxq30U4wgCCBkVKnbpDUjHEnRICxjIV2Wdsq63XP0ru97GlZniABYJ6Kn5cgRICfeo8JY2G/bG2W7XqBBQgSAOaqFCYIEYAssswjWa4zIk8lQEeCBID5bBSBI8wdn9F+AAcJEgBiyP7hi55GgN+8Yhlf5Dkl8rVloQ2hE0ECwFp6HGyECEBm0eaWyxbvmjLr2ZbCQpYlSACII+PnJQgRYA5j4lxR2jPKdVRy3bQrnE6QABBLpjBBiABUMnuuuWxe4T6bEAE6ESQAxJMhTLDZhb/1HCMORv3MfluB2p5Le0InggSAmGx+vmgHYIaRgcLs8GIFwm84mSABIK6o3+TgLQ0wj3ExVq9DvvBgvF7tLaRgSf9mXwBhmRRhHXveQypEAFZ0PycdnQefzWvmujG0M5zMEwmMZBKH/SJ9XoIQAeD7aYK/5qrLw5/Na7V5AY7leCIBGMEC+5lRn+T915MJQgSA31rDBGLwzRgc1aPfpJ4jPJEAbSw6x2m7XNQL4kq96QSgDk8k8IyDxHMz2+UxQd+zmXz8e+qb063mM55M8DQC7GOeBaA0TyRADo+b0uuTf/bs7zz7e9Di+vCzNyECABCR/fMTggQeVRgoKx1IntWrJWQgr5H9W4gA+5l/YU3Gfk3q+oIggVEqHn6iuG7Cg9VUOnhXuhcA4uu17ljP2CN9fxEkcM9BND81XEf6BQjYxZgHGMu++g+CBG4MFGA0ByMAICJnozcECWxb/4HisAB9ZB5bma8dAB45eNKqxB5IkACQ22XLtyBlu14AYB1CoQaCBDyNAIxkTgBgNmsRrzgbNRIkrMun/EMtGRamDNcIANT36ivUaSRIWJPvhoeajDkAgPce90wjzkel9mn/Zl8Aw0nagBlKLZ4AQHrORR8QJKxhxiBxaIA5Llu8hdF8AEAk0dZJxlL/EwgS6jJAYF2RwgQhAquJNP4A+DJ7Xi63H6oUJHzaOZ4V94wO19Jprtv3xsMGBDhDhLmk3KIJAEl8sgd4PJfc/7z/3e/+fW+vzk8R9kD3Su6HLtdrpDbeJe2FL2D2YFm1b0SbNHub3c+ymNUn1KfN2fXR7jH0GnfqC+eoOkZX2gdmMbtPdJP1WxsMkrjKDpbgLg8/AQD4rWKI4GvdGS5jkGCQxOUQC/HMGJfmAgAYw9kortL7oWxBgoESV+mBEthl+932z/4ZaxvZH/Q9ABjD2YhpMgUJBgr89O7A5kDHvRH9QZ8DgDGcjWIrvyeq9K0NzFN+oNzJdq8RrtdCF0fPD+SM0NcAAGZbYk+U5YkEB5G4lhgom7cLfEK7AQCcx9kormX2vVmCBGJaZqDwMX1lvvvvfD6b+sJPxgTE5ABOT0vN/YIEjoo8UCJfG8xiXEB+DkEQkzWW5fqAz0hgr+UGCQDAEy3Bzu2zaeyf5hLC0dOS41uQwB5ZBonFAgDoYe8e43r3M8s+qqKeHzbMupYe04IEWmUaKBYLAKpyIB3vrD3F4+9RR8hr+fHrMxJ4J+O3FQgRAJit59ppnRvjuvVt696/H+gj29moC0ECfzFIAIDVjD7gP/tvCRjO1bM97ZfXkfEF1m68tYFnDBAAYEWzDvD3b1nx9hWIxXh8QpDAPYMEAHJw2DxXhCcAbtegrufyNAJHqe8fBAlsm0ECAKwrQohwT0h0jmh1JQ/jr4HPSFjXZfM+HwDoZcRh0EFpv8c2i9qGPojxc/a47OFstJMnEtZhUADAONbdmNRlHb2DGH0pN/X70OpBwtEO1Doxtf7+26sWr34CADxjr3BMllf77QkZRf9il5WDhE8Gy9kD7fLmJwCQ0+0Q2JNDZm3ChP2yBEWQ1qqfkWASBgBGGbHvcHBqk/WzB+7DBOardpaodj8MsGqQAAAAmXgioY2wZb/riz/DS4IEAID+PJUwV9YnER5VuIeetM/nhFU0ESQAAEAeDsvPjWqXigft2z3pWzQTJAAAjOGphDkqtknFe/qEEOEzt/aren90IEgAAKjFIfNb5bZ4dW+V7/mZ1e4XQhAkAACMM+oVP4erNdrg2Wc/rPSq8sgar9Su8JYgAQCgphUO0q+sdu+r3e+2rXnPEIYgAQBgrJGvbK542FrxnlczusaeRoAHggQAgPGECX2sdK+PqnzF5Tsr3COE92/2BUAHl80iAwD3qn8qu3X/W9Vaz6pxtXaEUwgSAADmmBF8X7daB6MoAcKzNp19bZVqPbstgQfe2kBFFhsAeM06eZ7L9vqwHukQn7nmM689Ug0hFE8kAADMM+vteNkff49wMG5pu9v/Z9b1RminTwgRIChBAgDUU+mRZvq6P6hF7TPRDsNH2inC5zdlCI9mt9FN5DaCEAQJAFCPTXAuEQ6Z2xYzVIjQLtVECxTUGBISJAAAzBclTLiZediM1A6PPmkPNY5PW0AjQQIAQAzRDprbNv6wGe3+753RBrM/M+GZ0U+iRLp34CBBAgDU4bMR8osYJmzb72s6q59FvNeVvarHJ/XOUmNzJ+wgSACAWrJs2jMaddCIGibci359Z+pR9ww1vpfpWo8QIsBO/82+AACAJK7buAOVg00MPetw6fz7aaMGcIAgAQBgn+qvzvLFAbM+NYaDBAkAAPuNCBO8Yj3PyHZX4zm0O3xAkAAAcIy3OdQzK7wRGo2lreFDggQAgPgcfPrTxmtQZziBIAEA4LiRn5fgANRPlLb1ZAKQgiABACAPh8zzRWzTiNeUnZAGTiRIAADIxWHoPJHbMvK1ZaMt4WT/Zl8AAAC73Q5GvorymCwHy8umxp/IUufZtBO7eSIBACAvB4D9srWZR/KP0WbthFXs5okEAIDcPJ3QJvvBUp3bZK8zpOCJBACAGhyg1qDOz3lyAwYSJFCRRQSAVTlM/VaxTardz6e0x2e0H7tlCRJ0bmbS/+JRE6rQl/OLWsOKh+e9qrdB9ftrsWobrHjPBJMlSDiTgbcGdY5HTeI4sxbqCrGteNBa7Z4v27r3zOe0I4dkChLO6OQGCnvpM/GoyTnMqXFox7wy1a76wWvFw/Qz1dug+v3tYR1nqsv1mu6DX49esIGypk86uD7Th5rEYk6NI92CvLjsY6BKf8teh94q1FmN/2ZfxRQZg4Rt2z9gDJK1Henk+kxfahKLOTWOlIvygqqNgWz9rlr7j6LOdVnHGS5rkHDz7uINEu61dHZ9Ziw1icWcGkfqxbmwVcZAtP63SruPFK3GN2r9GfsqhskeJAAA0NeMzaLDznjqDDT7N/sCAAAI7dVh76yDp8NkDD3rrMZQjCABAIAjHA7XoM7AL5m+/hEAAACYTJAAAAAANBMkAAAAAM0ECQAAAEAzQQIAAADQTJAAAAAANBMkAAAAAM0ECQAAAEAzQQIAAADQTJAAAAAANBMkAAAAAM0ECQAAAEAzQQIAAADQTJAAAAAANBMkAAAAAM0ECQAAAEAzQQIAAADQTJAAAAAANBMkAAAAAM0ECQAAAEAzQQIAAADQTJAAAAAANBMkAAAAAM0ECQAAAEAzQQIAAADQTJAAAAAANBMkAAAAAM0ECQAAAEAzQQIAAADQTJAAAAAANBMkAAAAAM0ECQAAAEAzQQIAAADQTJAAAAAANBMkAAAAAM0ECQAAAEAzQQIAAADQTJAAAAAANBMkAAAAAM0ECQAAAEAzQQIAAADQTJAAAAAANBMkAAAAAM0ECQAAAEAzQQIAAADQTJAAAAAANPsfFtynQyHTuCgAAAAASUVORK5CYII=" alt="Phyloop">
     </a>
     <nav class="nav-links">
-      <a href="#practice">Practice</a>
-      <a href="#case-study">Client proof</a>
-      <a href="#work">Whitepapers</a>
-      <a href="#boundary">How I report</a>
+      <a href="#practice">Workflow</a>
+      <a href="#work">Evidence</a>
+      <a href="#reviewer-questions">Reviewer questions</a>
+      <a href="#boundary">Audit boundary</a>
       <a href="#about">About</a>
-      <a href="#vocab">Methods</a>
     </nav>
-    <a class="nav-cta" href="#contact" data-engagement="Solver-budget focus study" data-cta-source="nav" data-intent-level="high" data-intent-score="85">Send problem →</a>
+    <a class="nav-cta" href="#contact" data-engagement="Surrogate qualification audit" data-cta-source="nav" data-intent-level="high" data-intent-score="90">Request audit →</a>
     <button class="nav-toggle" type="button" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">
       <span></span>
       <span></span>
@@ -944,288 +736,216 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
     </button>
   </div>
   <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" aria-hidden="true">
-    <a href="#practice">Practice</a>
-    <a href="#case-study">Client proof</a>
-    <a href="#work">Whitepapers</a>
-    <a href="#boundary">How I report</a>
+    <a href="#practice">Workflow</a>
+    <a href="#work">Evidence</a>
+    <a href="#reviewer-questions">Reviewer questions</a>
+    <a href="#boundary">Audit boundary</a>
     <a href="#about">About</a>
-    <a href="#vocab">Methods</a>
-    <a class="mobile-cta" href="#contact" data-engagement="Solver-budget focus study" data-cta-source="mobile_nav" data-intent-level="high" data-intent-score="85">Send problem →</a>
+    <a class="mobile-cta" href="#contact" data-engagement="Surrogate qualification audit" data-cta-source="mobile_nav" data-intent-level="high" data-intent-score="90">Request audit →</a>
   </nav>
 </header>
 
 <!-- HERO -->
 <section class="hero on-navy" id="top">
-  <img class="hero-bg-car" src="assets/car_aerodynamic_sim.png" alt="" aria-hidden="true" decoding="async">
+  <img class="hero-bg-art" src="assets/heat_sink_thermal_sim-transparent.png" alt="" aria-hidden="true" decoding="async">
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="eyebrow">For engineering teams bottlenecked by expensive CFD/FEA runs</span>
-        <h1>Reach your design decision with far fewer expensive simulation runs.</h1>
-        <p class="lede">I build surrogate and active-learning workflows that cut full-fidelity CFD/FEA
-        runs while the solver stays the authority. Recent paid engagement: Quanscient, a €10M
-        Series A multiphysics simulation company; co-CTO reference available on request.</p>
+        <span class="eyebrow">Independent surrogate qualification</span>
+        <h1>Know when your surrogate can answer, and when it must fall back to the solver.</h1>
+        <p class="lede">Phyloop audits physics-AI surrogates for a stated engineering use case.
+        You provide the model evidence; we return the deployment boundary, fallback rule,
+        and evidence gaps.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#contact" data-engagement="Solver-budget focus study" data-cta-source="hero_primary" data-intent-level="high" data-intent-score="85">Send your design problem + solver <span class="ar">→</span></a>
-          <a class="btn btn-ghost" href="#case-study">See client proof <span class="ar">↗</span></a>
+          <a class="btn btn-primary" href="#contact" data-engagement="Surrogate qualification audit" data-cta-source="hero_primary" data-intent-level="high" data-intent-score="92">Request a surrogate audit <span class="ar">→</span></a>
+          <a class="btn btn-ghost" href="#work">View sample audit <span class="ar">↗</span></a>
         </div>
         <div class="hero-audience" aria-label="Common buyer situations">
-          <span>solver cost</span>
-          <span>slow design cycles</span>
-          <span>too many runs to explore the space</span>
+          <span>surrogate trust</span>
+          <span>runtime fallback</span>
+          <span>evidence before deployment</span>
         </div>
       </div>
-    </div>
-    <div class="hero-meta">
-      <div class="m"><div class="k">Recent proof</div><div class="v">Paid client design front rebuilt with fewer solver runs</div></div>
-      <div class="m"><div class="k">Solver stack</div><div class="v">OpenFOAM · CalculiX · neural operators · GP surrogates</div></div>
-      <div class="m"><div class="k">Every engagement ships</div><div class="v">Evidence you can verify, not a claim you have to trust</div></div>
     </div>
   </div>
 </section>
 
-<!-- TWO QUESTIONS -->
+<!-- QUALIFICATION WORKFLOW -->
 <section class="sec-pad" id="practice">
   <div class="wrap">
     <div class="practice-intro reveal">
       <div class="sec-head">
-        <span class="eyebrow">Two adoption gates, one evidence loop</span>
-        <h2>Focus solver budget before training. Prove the surrogate boundary before deployment.</h2>
-        <p>Phyloop applies the same discipline at both ends of a physics-AI surrogate's life:
-        spend solver budget where it changes the answer, then route uncertain cases back to the solver.</p>
+        <span class="eyebrow">Qualification workflow</span>
+        <h2>Turn surrogate evidence into a serve-or-solver gate.</h2>
+        <p>The audit starts with one stated engineering use case. It checks the declared
+        parameter envelope, prediction metrics, calibration evidence, and OOD behavior,
+        then returns a report and runtime fallback rule.</p>
       </div>
     </div>
     <div class="practice-block reveal">
-      <div class="qcard q-train">
+      <div class="qcard">
         <div class="q-head">
-          <span class="stage">Before training</span>
-          <span class="qno">01 / 02</span>
+          <span class="stage">Scope</span>
+          <span class="qno">01 / 03</span>
         </div>
-        <h3>Where should solver budget go?</h3>
-        <div class="q-visual" aria-label="Representative reduction from a 50 dimensional schema to a 27 dimensional active union and 4 to 9 dimensional KPI spaces">
-          <svg class="q-reduction-svg" viewBox="0 0 260 260" role="img" aria-labelledby="q-reduction-title">
-            <title id="q-reduction-title">50D full schema reduced to 27D active union and 4-9D KPI-specific effective dimensions</title>
-            <line class="grid" x1="42" y1="64" x2="224" y2="64"></line>
-            <line class="grid" x1="42" y1="102" x2="224" y2="102"></line>
-            <line class="grid" x1="42" y1="140" x2="224" y2="140"></line>
-            <line class="grid" x1="42" y1="178" x2="224" y2="178"></line>
-            <line class="axis" x1="42" y1="44" x2="42" y2="200"></line>
-            <line class="axis" x1="42" y1="200" x2="224" y2="200"></line>
-            <rect class="bar-full" x="62" y="74" width="34" height="126"></rect>
-            <rect class="bar-active" x="116" y="126" width="34" height="74"></rect>
-            <rect class="bar-kpi" x="170" y="170" width="34" height="30"></rect>
-            <text class="label-strong" x="79" y="60" text-anchor="middle">50D</text>
-            <text class="label-soft" x="79" y="222" text-anchor="middle">schema</text>
-            <text class="label-strong" x="133" y="112" text-anchor="middle">27D</text>
-            <text class="label-soft" x="133" y="222" text-anchor="middle">active</text>
-            <text class="label-strong" x="187" y="156" text-anchor="middle">4-9D</text>
-            <text class="label-soft" x="187" y="222" text-anchor="middle">per KPI</text>
-            <path d="M101 139 H111" fill="none" stroke="#0b51f7" stroke-width="1.4"></path>
-            <path d="M106 134 L112 139 L106 144" fill="none" stroke="#0b51f7" stroke-width="1.4"></path>
-            <path d="M155 163 H165" fill="none" stroke="#0b51f7" stroke-width="1.4"></path>
-            <path d="M160 158 L166 163 L160 168" fill="none" stroke="#0b51f7" stroke-width="1.4"></path>
+        <h3>Declare the use</h3>
+        <div class="q-visual" aria-label="Operating envelope with included and excluded cases">
+          <svg class="workflow-svg" viewBox="0 0 260 162" role="img" aria-labelledby="scope-svg-title">
+            <title id="scope-svg-title">Context of use and validated operating envelope</title>
+            <line class="grid" x1="34" y1="30" x2="34" y2="130"></line>
+            <line class="grid" x1="34" y1="130" x2="226" y2="130"></line>
+            <rect class="box" x="74" y="42" width="112" height="72" rx="0"></rect>
+            <text class="soft" x="80" y="56">validated envelope</text>
+            <circle class="blue-fill" cx="104" cy="78" r="5"></circle>
+            <circle class="blue-fill" cx="137" cy="91" r="5"></circle>
+            <circle class="blue-fill" cx="162" cy="68" r="5"></circle>
+            <circle class="amber-fill" cx="207" cy="44" r="5"></circle>
+            <circle class="amber-fill" cx="55" cy="121" r="5"></circle>
+            <text class="label" x="74" y="146">use case boundary first</text>
           </svg>
         </div>
-        <p>Screen the full schema with real solver outputs, keep the shared active union, and
-        audit the rankings before committing the expensive training budget.</p>
+        <p>Define the context of use, operating envelope, allowed decisions, and excluded claims before judging the surrogate.</p>
         <div class="q-method">
           <div class="ml">Method</div>
           <div class="pipe">
-            <span class="step">Morris screen</span>
+            <span class="step">context</span>
             <span class="arr">→</span>
-            <span class="step">active union</span>
+            <span class="step">envelope</span>
             <span class="arr">→</span>
-            <span class="step terminal">direct audit</span>
+            <span class="step terminal">exclusions</span>
           </div>
         </div>
       </div>
 
-      <div class="qcard q-deploy">
+      <div class="qcard">
         <div class="q-head">
-          <span class="stage">Before deployment</span>
-          <span class="qno">02 / 02</span>
+          <span class="stage">Evidence</span>
+          <span class="qno">02 / 03</span>
         </div>
-        <h3>When can the surrogate be trusted?</h3>
-        <div class="q-visual" aria-label="Representative split-conformal field coverage plot">
-          <svg class="q-coverage-svg" viewBox="0 0 260 260" role="img" aria-labelledby="q-coverage-title q-coverage-desc">
-            <title id="q-coverage-title">Split-Conformal Field Coverage</title>
-            <desc id="q-coverage-desc">Empirical coverage follows the ideal diagonal across nominal coverage levels, indicating calibrated field uncertainty for retained solver cases.</desc>
-            <text class="chart-title" x="42" y="28">Coverage check</text>
-            <line class="grid" x1="48" y1="58" x2="218" y2="58"></line>
-            <line class="grid" x1="48" y1="92" x2="218" y2="92"></line>
-            <line class="grid" x1="48" y1="126" x2="218" y2="126"></line>
-            <line class="grid" x1="48" y1="160" x2="218" y2="160"></line>
-            <line class="grid" x1="48" y1="194" x2="218" y2="194"></line>
-            <line class="grid" x1="82" y1="58" x2="82" y2="194"></line>
-            <line class="grid" x1="116" y1="58" x2="116" y2="194"></line>
-            <line class="grid" x1="150" y1="58" x2="150" y2="194"></line>
-            <line class="grid" x1="184" y1="58" x2="184" y2="194"></line>
-            <line class="axis" x1="48" y1="58" x2="48" y2="194"></line>
-            <line class="axis" x1="48" y1="194" x2="218" y2="194"></line>
-            <path class="ideal" d="M48 194 L218 58"></path>
-            <path class="id-line" d="M82 181 L150 126 L184 98 L202 82"></path>
-            <circle class="point" cx="82" cy="181" r="4.4"></circle>
-            <circle class="point" cx="150" cy="126" r="4.4"></circle>
-            <circle class="point" cx="184" cy="98" r="4.4"></circle>
-            <circle class="point" cx="202" cy="82" r="4.4"></circle>
-            <path class="ideal" d="M58 48 H78"></path>
-            <text class="legend" x="84" y="52">ideal</text>
-            <path class="id-line" d="M58 218 H78"></path>
-            <circle class="point" cx="68" cy="218" r="3.5"></circle>
-            <text class="legend" x="84" y="222">ID test</text>
-            <text class="tick" x="38" y="62" text-anchor="end">1.0</text>
-            <text class="tick" x="38" y="198" text-anchor="end">0.5</text>
-            <text class="tick" x="48" y="214" text-anchor="middle">0.5</text>
-            <text class="tick" x="218" y="214" text-anchor="middle">1.0</text>
+        <h3>Audit the evidence</h3>
+        <div class="q-visual" aria-label="Evidence audit comparing coverage, metrics, and out-of-distribution cases">
+          <svg class="workflow-svg" viewBox="0 0 260 162" role="img" aria-labelledby="evidence-svg-title">
+            <title id="evidence-svg-title">Prediction evidence, coverage, and ID/OOD checks</title>
+            <line class="grid" x1="38" y1="42" x2="220" y2="42"></line>
+            <line class="grid" x1="38" y1="78" x2="220" y2="78"></line>
+            <line class="grid" x1="38" y1="114" x2="220" y2="114"></line>
+            <path class="ink-line" d="M38 126 H220"></path>
+            <path class="ink-line" d="M38 30 V126"></path>
+            <path class="line" d="M54 107 C80 95 96 82 118 76 S160 58 204 48"></path>
+            <circle class="blue-fill" cx="54" cy="107" r="4.5"></circle>
+            <circle class="blue-fill" cx="118" cy="76" r="4.5"></circle>
+            <circle class="blue-fill" cx="204" cy="48" r="4.5"></circle>
+            <rect class="box" x="53" y="133" width="38" height="15"></rect>
+            <rect class="box" x="108" y="133" width="51" height="15"></rect>
+            <rect class="box" x="176" y="133" width="33" height="15"></rect>
+            <text class="soft" x="61" y="144">metric</text>
+            <text class="soft" x="116" y="144">coverage</text>
+            <text class="soft" x="185" y="144">OOD</text>
           </svg>
         </div>
-        <p>Qualify the serving envelope with retained solver cases, calibrated field uncertainty,
-        OOD stress tests, and an explicit fallback path when the surrogate should not answer.</p>
+        <p>Check prediction metrics, calibration coverage, ID/OOD pools, uncertainty score, and case-level failures.</p>
         <div class="q-method">
           <div class="ml">Method</div>
           <div class="pipe">
-            <span class="step">solver-qualified cases</span>
+            <span class="step">metrics</span>
             <span class="arr">→</span>
-            <span class="step">field uncertainty</span>
+            <span class="step">coverage</span>
             <span class="arr">→</span>
-            <span class="step terminal">solver fallback</span>
+            <span class="step terminal">ID/OOD</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="qcard">
+        <div class="q-head">
+          <span class="stage">Gate</span>
+          <span class="qno">03 / 03</span>
+        </div>
+        <h3>Ship the gate</h3>
+        <div class="q-visual" aria-label="Runtime gate routes cases to serve or solver fallback">
+          <svg class="workflow-svg" viewBox="0 0 260 162" role="img" aria-labelledby="gate-svg-title">
+            <title id="gate-svg-title">Runtime gate serving in-envelope cases and routing unsafe cases to the solver</title>
+            <rect class="box" x="28" y="66" width="58" height="30"></rect>
+            <text class="label" x="44" y="85">case</text>
+            <path class="ink-line" d="M86 81 H111"></path>
+            <path class="ink-line" d="M105 75 L112 81 L105 87"></path>
+            <path class="box" d="M130 42 L170 81 L130 120 L90 81 Z"></path>
+            <text class="soft" x="108" y="78">runtime</text>
+            <text class="soft" x="115" y="90">gate</text>
+            <path class="ink-line" d="M170 81 H195"></path>
+            <path class="ink-line" d="M189 75 L196 81 L189 87"></path>
+            <rect class="box" x="190" y="31" width="58" height="27"></rect>
+            <rect class="box" x="190" y="104" width="58" height="27"></rect>
+            <circle class="green-fill" cx="199" cy="44" r="4"></circle>
+            <circle class="amber-fill" cx="199" cy="117" r="4"></circle>
+            <text class="soft" x="208" y="48">serve</text>
+            <text class="soft" x="208" y="121">solver</text>
+            <path class="line" d="M155 66 C174 58 180 48 190 45"></path>
+            <path class="ink-line" d="M155 96 C176 104 181 116 190 117"></path>
+          </svg>
+        </div>
+        <p>Return the qualification report, runtime gate, case decisions, solver backfill queue, and manifest.</p>
+        <div class="q-method">
+          <div class="ml">Output</div>
+          <div class="pipe">
+            <span class="step">report</span>
+            <span class="arr">→</span>
+            <span class="step">gate</span>
+            <span class="arr">→</span>
+            <span class="step terminal">backfill</span>
           </div>
         </div>
       </div>
     </div>
     <div class="section-cta reveal">
       <div>
-        <span class="cta-k">If solver spend is the bottleneck</span>
-        <p>Send the solver stack, surrogate type, and decision it feeds. The first step is to identify which gate is blocking adoption: budget focus, qualification, or both.</p>
+        <span class="cta-k">If surrogate trust is the bottleneck</span>
+        <p>Send the surrogate type, solver/source of truth, and decision it feeds. The first step is to map what evidence already exists and what must route back to the solver.</p>
       </div>
-      <a href="#contact" data-engagement="Solver-budget focus study" data-cta-source="practice_adoption_gates" data-intent-level="high" data-intent-score="85">Send your design problem + solver →</a>
-    </div>
-  </div>
-</section>
-
-<!-- CASE STUDY -->
-<section class="sec-pad case-study" id="case-study">
-  <div class="wrap">
-    <div class="case-object reveal">
-      <div class="case-object-copy">
-        <span class="eyebrow">Client proof</span>
-        <h2>Paid Engagement - <em>Quanscient Oy, Finland (Series A - €10M)</em></h2>
-        <p>Rebuilt a real multiphysics design front for a commercial simulation platform using fewer solver runs; every reported design confirmed by their own solver.</p>
-        <div class="hero-audience" aria-label="Engagement context">
-          <span>feasibility-aware active learning</span>
-          <span>surrogate proposes, solver confirms</span>
-          <span class="reference-chip">co-CTO reference available</span>
-        </div>
-      </div>
-      <figure class="case-object-visual">
-        <img src="assets/MEMS_Transparent.png" alt="Representative MEMS device geometry">
-      </figure>
-    </div>
-    <div class="case-story reveal">
-      <p class="case-story-lede">The client got a design decision they could defend, not a demo to trust on faith. The surrogate proposed where to spend expensive solver calls; the solver confirmed every reported front point; and every boundary was written down so their team could re-run and verify it after I left.</p>
-      <div class="case-story-grid">
-        <div>
-          <span class="case-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4Z"></path><path d="M12 9v5"></path><path d="M12 17h.01"></path></svg>
-          </span>
-          <h4>Problem</h4>
-          <p>Dense solver sweeps get expensive before a real multiphysics design space is fully explored, so teams fall back on intuition and manual tuning.</p>
-        </div>
-        <div>
-          <span class="case-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M6 17a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path><path d="M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path><path d="M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path><path d="M8.7 12.2 15.4 6.8"></path><path d="M8.7 15.8 15.4 18.2"></path></svg>
-          </span>
-          <h4>Approach</h4>
-          <p>A Gaussian-process surrogate proposed the next high-value simulation, with a feasibility gate to avoid spending runs where the answer could not live.</p>
-        </div>
-        <div>
-          <span class="case-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 19h16"></path><path d="M5 16l5-5 4 3 5-8"></path><path d="M16 6h3v3"></path></svg>
-          </span>
-          <h4>Result</h4>
-          <p>The design front was reconstructed with roughly an order of magnitude fewer simulations than a dense sweep, with reported front points solver-confirmed.</p>
-        </div>
-        <div>
-          <span class="case-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"></path><path d="m8 12 3 3 5-6"></path></svg>
-          </span>
-          <h4>Boundary</h4>
-          <p>Every checkpoint stated what it proved, where it stopped, and what the client team could re-run after the engagement closed.</p>
-        </div>
-      </div>
+      <a href="#contact" data-engagement="Surrogate qualification audit" data-cta-source="practice_adoption_gates" data-intent-level="high" data-intent-score="90">Request a qualification audit →</a>
     </div>
   </div>
 </section>
 
 <!-- WORK -->
 <section class="sec-pad on-navy" id="work">
-  <div class="wrap">
-    <div class="work-intro reveal">
+  <div class="wrap evidence-layout">
+    <div class="evidence-copy reveal">
       <div class="sec-head">
-        <span class="eyebrow">Open, reproducible evidence</span>
-        <h2>The same method, different problems, fully reproducible.</h2>
-        <p>Quanscient was client work under NDA, so the detail I can show publicly is limited. The whitepapers below are my own open, fully reproducible studies: the same workflow applied to benchmark-class problems, not Quanscient client data or exact problems, where every number can be checked and re-run.</p>
+        <span class="eyebrow">Public evidence</span>
+        <h2>Inspect the method, report, and deployment evidence.</h2>
+        <p>Before sharing private model data, a CAE team can open the public audit sample,
+        read the method paper, and inspect the repository behind the qualification flow.</p>
       </div>
-      <figure class="work-thermal" aria-hidden="true">
-        <img src="assets/heat_sink_thermal_sim-transparent.png" alt="" decoding="async" width="576" height="433">
-      </figure>
-    </div>
-    <div class="work">
-      <article class="work-card is-featured reveal">
-        <div class="wc-thumb wc-thumb-pdf">
-          <a class="wc-cover-frame" href="assets/PL-WP-002%20_%20When%20Can%20a%20Physics-AI%20Surrogate%20Be%20Trusted_.pdf" target="_blank" rel="noopener" aria-label="Read PL-WP-002 whitepaper PDF">
-            <img src="assets/pl-wp-002-cover.png" alt="PL-WP-002 cover thumbnail" loading="lazy" decoding="async" width="992" height="1404">
-          </a>
-          <div class="wc-thumb-caption">
-            <span class="tc-k">Whitepaper PDF</span>
-            <span class="tc-title">Read PL-WP-002</span>
-            <span class="tc-sub">18 pages · opens in a new tab</span>
-            <span class="tc-foot-title">When can a physics-AI surrogate be trusted?</span>
-            <span class="tc-stats">
-              <span>848 solver-qualified cases</span>
-              <span>uncertainty + fallback</span>
-              <span>v1.0 · PL-WP-002</span>
-            </span>
-            <span class="tc-action-row">
-              <a href="assets/PL-WP-002%20_%20When%20Can%20a%20Physics-AI%20Surrogate%20Be%20Trusted_.pdf" target="_blank" rel="noopener">Open PDF →</a>
-              <a class="evidence-link" href="https://github.com/phyloop-ai/physics-ai-surrogate-qualification/tree/main" target="_blank" rel="noopener" aria-label="Open PL-WP-002 evidence repository on GitHub">
-                <svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                  <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.6 7.6 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path>
-                </svg>
-                Reproduce evidence →
-              </a>
-            </span>
-          </div>
-        </div>
-      </article>
-      <article class="work-card is-secondary reveal">
-        <div class="wc-thumb wc-thumb-pdf">
-          <a class="wc-cover-frame" href="assets/PL-WP-001%20_%20Where%20Should%20Solver%20Budget%20Go%20Before%20Training%20Physics%20AI_.pdf" target="_blank" rel="noopener" aria-label="Read PL-WP-001 whitepaper PDF">
-            <img src="assets/pl-wp-001-cover.png" alt="PL-WP-001 cover thumbnail" loading="lazy" decoding="async" width="992" height="1404">
-          </a>
-          <div class="wc-thumb-caption">
-            <span class="tc-k">Whitepaper PDF</span>
-            <span class="tc-title">Read PL-WP-001</span>
-            <span class="tc-sub">19 pages · opens in a new tab</span>
-            <span class="tc-foot-title">Where should solver budget go before training physics AI?</span>
-            <span class="tc-stats">
-              <span>1,574 solver calls</span>
-              <span>50D → 27D active union</span>
-              <span>v1.0 · PL-WP-001</span>
-            </span>
-            <span class="tc-action-row">
-              <a href="assets/PL-WP-001%20_%20Where%20Should%20Solver%20Budget%20Go%20Before%20Training%20Physics%20AI_.pdf" target="_blank" rel="noopener">Open PDF →</a>
-            </span>
-          </div>
-        </div>
-      </article>
-    </div>
-    <div class="section-cta reveal">
-      <div>
-        <span class="cta-k">Apply this evidence pattern</span>
-        <p>If your team needs an audit trail before trusting a surrogate, the useful next step is to scope the review against your own retained solver cases.</p>
+      <div class="evidence-head-actions">
+        <a class="primary-link" href="#contact" data-engagement="Surrogate qualification audit" data-cta-source="evidence_pilot" data-intent-level="high" data-intent-score="92">Run a qualification pilot →</a>
+        <a href="https://github.com/phyloop-ai/physics-ai-surrogate-qualification/tree/main" target="_blank" rel="noopener">
+          <svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.6 7.6 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path>
+          </svg>
+          GitHub repo →
+        </a>
       </div>
-      <a href="#contact" data-engagement="Surrogate qualification audit" data-cta-source="work_evidence" data-intent-level="high" data-intent-score="90">Send your design problem + solver →</a>
+
+      <a class="method-thumb" href="assets/PL-WP-002%20_%20When%20Can%20a%20Physics-AI%20Surrogate%20Be%20Trusted_.pdf" target="_blank" rel="noopener">
+        <img src="assets/pl-wp-002-cover.png" alt="PL-WP-002 technical whitepaper cover" loading="lazy" decoding="async">
+        <span>
+          <span class="evidence-k">Method note</span>
+          <h3>Read the surrogate qualification method.</h3>
+          <p>The technical note behind the audit: context of use, explicit envelope,
+          score threshold, coverage evidence, OOD behavior, and solver fallback.</p>
+        </span>
+      </a>
+    </div>
+
+    <div class="report-panel reveal">
+      <div class="report-toolbar">
+        <span class="evidence-k">Embedded sample audit report</span>
+        <div class="report-actions">
+          <a href="sample-audit/case_decisions.csv" download>Download case CSV</a>
+        </div>
+      </div>
+      <iframe class="report-frame" src="sample-audit/qualification_report.pdf" title="Embedded sample surrogate qualification report PDF" loading="lazy"></iframe>
     </div>
   </div>
 </section>
@@ -1237,57 +957,67 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
       <div class="faq-copy">
         <div class="sec-head reveal">
           <span class="eyebrow">Reviewer questions</span>
-          <h2>Questions a skeptical engineer should ask.</h2>
+          <h2>Questions your CAE review will ask.</h2>
         </div>
         <div class="faq-wrap reveal">
           <details class="faq-row">
             <summary>
               <span class="fq-num">01</span>
-              <span class="fq-q">Can I verify the results myself?</span>
+              <span class="fq-q">Can we inspect the method before sharing private data?</span>
               <span class="fq-plus" aria-hidden="true"></span>
             </summary>
             <div class="faq-answer">
-              <p>Yes. The <a href="#work">whitepapers</a> are written to be checked, not just read. PL-WP-002 links to a <a href="https://github.com/phyloop-ai/physics-ai-surrogate-qualification/tree/main" target="_blank" rel="noopener">public evidence repository</a>, and the published studies are built around fixed runs, retained solver cases, and artifacts a reviewer can inspect.</p>
+              <p>Yes. Start with the <a href="#work">sample audit report</a>, PL-WP-002 method paper, and <a href="https://github.com/phyloop-ai/physics-ai-surrogate-qualification/tree/main" target="_blank" rel="noopener">public evidence repository</a>. The private pilot uses the same audit shape on your surrogate evidence.</p>
             </div>
           </details>
           <details class="faq-row">
             <summary>
               <span class="fq-num">02</span>
-              <span class="fq-q">Is this peer-reviewed?</span>
+              <span class="fq-q">What files do you need from us?</span>
               <span class="fq-plus" aria-hidden="true"></span>
             </summary>
             <div class="faq-answer">
-              <p>Not as a journal paper. The current work is solver-validated and independently reproducible, not journal peer-reviewed. The evidence pack is the review mechanism: clone it, inspect it, rerun it, and check whether the claim boundary holds.</p>
+              <p>A parameter table, a prediction/metric table, and a short context file: what the surrogate predicts, what solver or test data it answers to, the intended decision, and the parameter envelope you want reviewed.</p>
             </div>
           </details>
           <details class="faq-row">
             <summary>
               <span class="fq-num">03</span>
-              <span class="fq-q">Will this transfer to my production case?</span>
+              <span class="fq-q">What comes back from the audit?</span>
               <span class="fq-plus" aria-hidden="true"></span>
             </summary>
             <div class="faq-answer">
-              <p>The method transfers; the published benchmark is deliberately constrained so the protocol is auditable end to end. A real engagement applies the same qualification loop to your solver stack, fidelity level, model type, and engineering decision.</p>
+              <p>A decision-first report, runtime gate, case-by-case serve-or-solver decisions, solver backfill recommendations, and a manifest of the inputs used. The report says where the surrogate may answer and where it should not.</p>
             </div>
           </details>
           <details class="faq-row">
             <summary>
               <span class="fq-num">04</span>
-              <span class="fq-q">What if the surrogate fails qualification?</span>
+              <span class="fq-q">Does this certify the surrogate?</span>
               <span class="fq-plus" aria-hidden="true"></span>
             </summary>
             <div class="faq-answer">
-              <p>That can be a useful result. The deliverable is not a pass stamp; it is a mapped boundary: where the surrogate may answer, where confidence is unsupported, and when the case should route back to the solver.</p>
+              <p>No. It is not certification or homologation. It is an engineering qualification audit for one stated context of use, with explicit limits and fallback rules your team can review.</p>
             </div>
           </details>
           <details class="faq-row">
             <summary>
               <span class="fq-num">05</span>
-              <span class="fq-q">What can Phyloop not do?</span>
+              <span class="fq-q">What happens outside the qualified envelope?</span>
               <span class="fq-plus" aria-hidden="true"></span>
             </summary>
             <div class="faq-answer">
-              <p>Phyloop is not a certification body or a homologation artifact. The published work demonstrates a qualification protocol on benchmark-class physics; it does not claim production fidelity for your system until your own solver cases are reviewed.</p>
+              <p>The gate routes the case back to the solver. That is the point: the surrogate is allowed to answer only when the declared envelope and score policy support it.</p>
+            </div>
+          </details>
+          <details class="faq-row">
+            <summary>
+              <span class="fq-num">06</span>
+              <span class="fq-q">How long should a first pilot take?</span>
+              <span class="fq-plus" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>For a prepared surrogate with usable tables, the first useful result should be a short audit cycle, not a platform rollout. The goal is to decide whether the qualification shape is valuable before deeper integration.</p>
             </div>
           </details>
         </div>
@@ -1297,37 +1027,37 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
 </section>
 
 <!-- BOUNDARY -->
-<section class="sec-pad" id="boundary">
+<section class="sec-pad audit-boundary on-navy" id="boundary">
   <div class="wrap">
     <div class="boundary reveal">
       <div class="boundary-lead">
-        <span class="eyebrow">Claim boundary · applied to my own work</span>
-        <h2>I would rather show you a tight boundary than a broad claim.</h2>
-        <p class="lead">Everything I publish is benchmark-class physics, chosen so the method is
-        auditable end to end. It demonstrates the qualification and budget-governance protocol.
-        It is not a finished production component, and not a field-prediction model at industrial scale.</p>
+        <span class="eyebrow">Audit boundary</span>
+        <h2>What the audit will and will not claim.</h2>
+        <p class="lead">A qualification audit is scoped to one surrogate, one intended engineering
+        use, and one evidence package. It produces a deployment boundary and fallback rule,
+        not a universal approval for every future design case.</p>
       </div>
       <ol class="claim-ledger">
         <li>
-          <span class="ck">Travels into</span>
-          <p>Client work. Each engagement states what it does and does not prove.</p>
+          <span class="ck">In scope</span>
+          <p>Runtime gate, parameter envelope, case decisions, solver backfill queue, evidence gaps, and reportable limitations.</p>
         </li>
         <li>
-          <span class="ck">Every study ships</span>
-          <p>Evidence a reviewer can re-run: deterministic, evidence-gated, tamper-evident.</p>
+          <span class="ck">Out of scope</span>
+          <p>Certification, regulatory sign-off, production release approval, and hidden-regime guarantees not supported by the evidence.</p>
         </li>
         <li class="neg">
-          <span class="ck">I will not</span>
-          <p>Hand you a confident number with a boundary nobody mapped.</p>
+          <span class="ck">Needs more evidence</span>
+          <p>New geometry families, new physics regimes, extrapolated design spaces, changed solver settings, or changed training data.</p>
         </li>
       </ol>
     </div>
     <div class="section-cta reveal">
       <div>
-        <span class="cta-k">Make the claim reviewable</span>
-        <p>For an active model, the first deliverable can be a claim register: what the surrogate may answer, when it must fall back, and what evidence supports that boundary.</p>
+        <span class="cta-k">Make the boundary reviewable</span>
+        <p>For an active model, the first deliverable is a bounded audit: what the surrogate may answer, when it must fall back, and what evidence supports that decision.</p>
       </div>
-      <a href="#contact" data-engagement="Surrogate qualification audit" data-cta-source="claim_boundary" data-intent-level="high" data-intent-score="88">Send your design problem + solver →</a>
+      <a href="#contact" data-engagement="Surrogate qualification audit" data-cta-source="audit_boundary" data-intent-level="high" data-intent-score="88">Send your design problem + solver →</a>
     </div>
   </div>
 </section>
@@ -1337,8 +1067,8 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   <div class="wrap">
     <div class="about-grid reveal">
       <div class="about-lead">
-        <span class="eyebrow">About the practice</span>
-        <h2>I work on the trust layer between an AI surrogate and the solver it answers to.</h2>
+        <span class="eyebrow">About Phyloop</span>
+        <h2>A founder-led physics-AI startup building qualification tools for surrogate deployment.</h2>
         <figure class="about-photo">
           <img src="assets/Aditya-Phyloop.png" alt="Aditya Tiwari" id="headshot" width="1246" height="1189" loading="lazy" decoding="async">
           <figcaption>
@@ -1348,17 +1078,17 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
         </figure>
       </div>
       <div class="about-body">
-        <p>Engineering teams are deploying AI surrogates faster than they can qualify them. A model
-        that passes its metrics can still be confidently wrong outside a boundary nobody mapped,
-        and brute-force solver sweeps get expensive long before a design space is fully explored.
-        I build the layer in between: <strong>solver-validated AI for engineering design.</strong></p>
-        <p>The through-line is discipline, not demos. Surrogates propose, the solver stays the
-        authority, and every reported result ships with evidence a reviewer can re-run. I would
-        rather show a tight claim boundary than a broad claim.</p>
+        <p>Phyloop is a product company at the design-partner stage. The first product is narrow:
+        turn surrogate evidence into an audit report, runtime gate, fallback rule, and solver
+        follow-up queue for one stated engineering use.</p>
         <div class="about-marks">
           <div class="am am-recent">
-            <span class="am-k">Recent</span>
-            <span class="am-v">Independent engagement for <b>Quanscient Oy</b>, a commercial cloud multiphysics platform.</span>
+            <span class="am-k">Stage</span>
+            <span class="am-v">Founder-led product company, starting with design-partner surrogate qualification audits.</span>
+          </div>
+          <div class="am am-earlier">
+            <span class="am-k">Proof</span>
+            <span class="am-v">Public qualification repo, sample audit report, and prior paid work as a <b>multiphysics AI consultant</b> with <b>Quanscient Oy</b>.</span>
           </div>
           <div class="am am-earlier">
             <span class="am-k">Earlier</span>
@@ -1368,11 +1098,14 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
         <div class="about-tooling">
           <span class="att-k">Tooling</span>
           <div class="att-chips">
-            <span class="att-chip">Neural operators</span>
+            <span class="att-chip">Neural operators / FNO</span>
             <span class="att-chip">GP surrogates</span>
             <span class="att-chip">Conformal prediction</span>
             <span class="att-chip">OpenFOAM</span>
             <span class="att-chip">CalculiX</span>
+            <span class="att-chip">Morris / Sobol screening</span>
+            <span class="att-chip">Active learning</span>
+            <span class="att-chip">OOD diagnostics</span>
             <span class="att-chip">Python / JAX / PyTorch</span>
           </div>
         </div>
@@ -1388,64 +1121,35 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   </div>
 </section>
 
-<!-- VOCAB -->
-<section class="sec-pad" id="vocab">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Working vocabulary</span>
-      <h2>The tools and diagnostics I work in.</h2>
-    </div>
-    <div class="vocab reveal">
-      <div class="vocab-grid">
-        <div class="vc"><span class="vi">01</span><span class="vt">OpenFOAM</span></div>
-        <div class="vc"><span class="vi">02</span><span class="vt">CalculiX</span></div>
-        <div class="vc"><span class="vi">03</span><span class="vt">conformal prediction</span></div>
-        <div class="vc"><span class="vi">04</span><span class="vt">neural operators / FNO</span></div>
-        <div class="vc"><span class="vi">05</span><span class="vt">Gaussian-process surrogates</span></div>
-        <div class="vc"><span class="vi">06</span><span class="vt">Morris / Sobol screening</span></div>
-        <div class="vc"><span class="vi">07</span><span class="vt">feasibility-aware active learning</span></div>
-        <div class="vc"><span class="vi">08</span><span class="vt">OOD diagnostics</span></div>
-        <div class="vc"><span class="vi">09</span><span class="vt">deterministic, evidence-gated runs</span></div>
-      </div>
-    </div>
-    <div class="section-cta reveal">
-      <div>
-        <span class="cta-k">Method match</span>
-        <p>If your stack already uses OpenFOAM, CalculiX, neural operators, GP surrogates, or conformal uncertainty, the engagement can start from your current workflow.</p>
-      </div>
-      <a href="#contact" data-engagement="Qualification readiness assessment" data-cta-source="methods_stack" data-intent-level="medium" data-intent-score="60">Send your design problem + solver →</a>
-    </div>
-  </div>
-</section>
-
 <!-- CTA -->
 <section class="cta" id="contact">
   <div class="cta-hero">
     <div class="wrap">
       <div class="cta-layout reveal">
         <div class="cta-in">
-          <span class="eyebrow">Start an engagement</span>
-          <h2>Need fewer solver runs before the next design decision?</h2>
-          <p>Engagements run as scoped, fixed-deliverable studies. Each one ends with evidence you can
-          verify, not a claim you have to trust.</p>
+          <span class="eyebrow">Start with one audit</span>
+          <h2>One surrogate. One engineering decision. One evidence package.</h2>
+          <p>The first pilot is a bounded audit, not a platform rollout. It should tell your team
+          whether the surrogate can be used inside a stated boundary, needs more solver evidence,
+          or should not be deployed yet.</p>
           <div class="engage">
             <div class="eng">
               <div class="num">01</div>
-              <div class="n">Focus budget</div>
-              <div class="t">A solver-budget study that finds which dimensions move the engineering KPIs before training.</div>
-              <a class="package-link" href="#intake" data-engagement="Solver-budget focus study" data-cta-source="package_budget" data-intent-level="high" data-intent-score="86">Send your design problem + solver →</a>
+              <div class="n">Send</div>
+              <div class="t">You provide parameter CSV, prediction metrics, context of use, model lineage, and validation split notes.</div>
+              <a class="package-link" href="#intake" data-engagement="Qualification readiness assessment" data-cta-source="package_send" data-intent-level="medium" data-intent-score="62">Check readiness →</a>
             </div>
             <div class="eng">
               <div class="num">02</div>
-              <div class="n">Qualify</div>
-              <div class="t">A single-program audit: retained solver cases, calibration, gating, fresh-OOD eval, and fallback rule.</div>
-              <a class="package-link" href="#intake" data-engagement="Surrogate qualification audit" data-cta-source="package_qualify" data-intent-level="high" data-intent-score="92">Send your design problem + solver →</a>
+              <div class="n">Receive</div>
+              <div class="t">You receive a qualification report, runtime gate JSON, case decisions, solver backfill queue, and audit manifest.</div>
+              <a class="package-link" href="#intake" data-engagement="Surrogate qualification audit" data-cta-source="package_receive" data-intent-level="high" data-intent-score="92">Scope first audit →</a>
             </div>
             <div class="eng">
               <div class="num">03</div>
-              <div class="n">Readiness</div>
-              <div class="t">A short review of your surrogate, solver stack, decision use case, and missing evidence.</div>
-              <a class="package-link" href="#intake" data-engagement="Qualification readiness assessment" data-cta-source="package_readiness" data-intent-level="medium" data-intent-score="62">Send your design problem + solver →</a>
+              <div class="n">Decide</div>
+              <div class="t">Use the surrogate inside the boundary, add solver evidence, or hold deployment until the evidence is strong enough.</div>
+              <a class="package-link" href="#intake" data-engagement="Surrogate qualification audit" data-cta-source="package_decide" data-intent-level="high" data-intent-score="88">Request first review →</a>
             </div>
           </div>
         </div>
@@ -1486,25 +1190,25 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
           <label for="f-need">What are you working on?</label>
           <select id="f-need" name="engagement_type" required>
             <option value="" disabled selected>Select one</option>
-            <option>Solver-budget focus study</option>
             <option>Surrogate qualification audit</option>
             <option>Qualification readiness assessment</option>
             <option>Both qualification and budget focus</option>
+            <option>Solver-budget focus study</option>
             <option>Not sure yet, want to talk it through</option>
           </select>
         </div>
 
         <div class="if">
-          <label for="f-domain">Problem domain <span class="opt">optional</span></label>
+          <label for="f-domain">Primary surrogate context <span class="opt">optional</span></label>
           <select id="f-domain" name="problem_domain">
             <option value="" selected>Select one (optional)</option>
             <option>Thermal / cooling / CHT</option>
-            <option>Vehicle aerodynamics</option>
-            <option>Aircraft aerodynamics</option>
-            <option>MEMS / microfluidics</option>
-            <option>Structural / FEA</option>
-            <option>General multiphysics</option>
-            <option>Other / not sure</option>
+            <option>Electronics cooling / heat sink</option>
+            <option>General CFD / fluid surrogate</option>
+            <option>Multiphysics surrogate</option>
+            <option>Structural / FEA surrogate</option>
+            <option>Other physics-AI surrogate</option>
+            <option>Not sure yet</option>
           </select>
         </div>
 
@@ -1518,7 +1222,7 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
           <textarea id="f-context" name="context" rows="3" placeholder="A sentence on what the surrogate feeds into, and what would go wrong if it is wrong."></textarea>
         </div>
 
-        <button type="submit" class="submitbtn">Send your design problem + solver <span>→</span></button>
+        <button type="submit" class="submitbtn">Request a surrogate audit <span>→</span></button>
         <p class="or-email">Prefer email? Write to <a href="mailto:aditya@culturiq.ai">aditya@culturiq.ai</a></p>
       </form>
     </div>
@@ -1530,7 +1234,7 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   <div class="wrap foot-in">
     <div>
       <div class="foot-brand"><img src="data:image/png;base64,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" alt="Phyloop"></div>
-      <div class="foot-legal">Phyloop · a practice of Culturiq Research Private Limited · 2026</div>
+      <div class="foot-legal">© 2026 Phyloop. Operated by Culturiq Research Private Limited.</div>
     </div>
     <div class="foot-links">
       <a href="mailto:aditya@culturiq.ai">Email</a>
@@ -1540,12 +1244,12 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   </div>
 </footer>
 
-<div class="intent-cta" role="complementary" aria-label="Solver-spend review prompt">
+<div class="intent-cta" role="complementary" aria-label="Surrogate audit prompt">
   <div>
-    <span class="ik">Solver-spend path</span>
-    <p>Need to cut expensive CFD/FEA runs before the next design decision?</p>
+    <span class="ik">Surrogate audit path</span>
+    <p>Need to know when your surrogate should answer and when it should fall back?</p>
   </div>
-  <a href="#contact" data-engagement="Solver-budget focus study" data-cta-source="sticky_prompt" data-intent-level="high" data-intent-score="85">Send problem →</a>
+  <a href="#contact" data-engagement="Surrogate qualification audit" data-cta-source="sticky_prompt" data-intent-level="high" data-intent-score="90">Request audit →</a>
   <button class="intent-close" type="button" aria-label="Dismiss review prompt">X</button>
 </div>
 
@@ -1565,6 +1269,7 @@ const toTop = document.querySelector('.to-top');
 const intentCta = document.querySelector('.intent-cta');
 const intentClose = document.querySelector('.intent-close');
 const contactSection = document.getElementById('contact');
+const workSection = document.getElementById('work');
 const needSelect = document.getElementById('f-need');
 const ctaSourceInput = document.getElementById('f-cta-source');
 const intentLevelInput = document.getElementById('f-intent-level');
@@ -1694,7 +1399,11 @@ const onScroll = () => {
   if(intentCta){
     const contactTop = contactSection ? contactSection.offsetTop : Number.POSITIVE_INFINITY;
     const beforeContact = y < contactTop - window.innerHeight * 0.55;
-    const showIntent = !intentDismissed && y > window.innerHeight * 1.05 && beforeContact;
+    const inWork = workSection
+      ? y > workSection.offsetTop - window.innerHeight * 0.15
+        && y < workSection.offsetTop + workSection.offsetHeight - window.innerHeight * 0.25
+      : false;
+    const showIntent = !intentDismissed && y > window.innerHeight * 1.05 && beforeContact && !inWork;
     intentCta.classList.toggle('is-visible', showIntent);
   }
 };

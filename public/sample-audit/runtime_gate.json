@@ -1,0 +1,58 @@
+{
+  "calibration_pool": "id_calibration",
+  "context_of_use": "In-envelope thermal-fluid field prediction for engineering screening.",
+  "fallback_decisions": [
+    "route_solver_explicit_envelope",
+    "route_solver_high_score"
+  ],
+  "id_accept_fraction": 0.9,
+  "min_served_coverage_90": 0.9,
+  "parameters": {
+    "d_in": {
+      "id_max": 6.0,
+      "id_min": 2.0,
+      "kind": "continuous",
+      "unit": "mm"
+    },
+    "h_ch": {
+      "id_max": 10.0,
+      "id_min": 4.0,
+      "kind": "continuous",
+      "unit": "mm"
+    },
+    "h_fin": {
+      "id_max": 6.0,
+      "id_min": 2.0,
+      "kind": "continuous",
+      "unit": "mm"
+    },
+    "n_fin": {
+      "id_values": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "kind": "discrete"
+    },
+    "q_w": {
+      "id_max": 50.0,
+      "id_min": 5.0,
+      "kind": "continuous",
+      "unit": "kW/m^2"
+    },
+    "u_in": {
+      "id_max": 1.5,
+      "id_min": 0.2,
+      "kind": "continuous",
+      "unit": "m/s"
+    }
+  },
+  "policy": "serve only when inside explicit parameter envelope and primary score <= threshold",
+  "primary_score": "band_width_mean_norm_90",
+  "project_id": "pl-wp-002-public-sample",
+  "serve_decision": "serve_surrogate",
+  "status": "Conditionally qualified",
+  "threshold": 0.5604707896709443
+}

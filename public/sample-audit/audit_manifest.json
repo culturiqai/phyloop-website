@@ -1,0 +1,38 @@
+{
+  "artifacts": {
+    "case_decisions": "audit_runs/pl-wp-002-public-sample/case_decisions.csv",
+    "report": "audit_runs/pl-wp-002-public-sample/qualification_report.html",
+    "runtime_gate": "audit_runs/pl-wp-002-public-sample/runtime_gate.json",
+    "solver_backfill_recommendations": "audit_runs/pl-wp-002-public-sample/solver_backfill_recommendations.csv"
+  },
+  "context_file": "configs/sample_audit_context.toml",
+  "generated_at_utc": "2026-07-07T06:57:13.201814+00:00",
+  "git_commit": "c5194e0a624873f5b33c68e82bd3fc1b79a61ffe",
+  "git_status_short": "M .gitignore\n M Makefile\n M README.md\n M pyproject.toml\n M scripts/32_tier2_gate_diagnostics.py\n M tests/test_core_math.py\n?? assets/logo-white.png\n?? configs/design_partner_context_template.toml\n?? configs/sample_audit_context.toml\n?? docs/\n?? src/pl_wp_002/audit_tool.py\n?? src/pl_wp_002/gates.py\n?? tmp/",
+  "input_sha256": {
+    "context": "2870a83f1e909e886761899dd2a28bc98f3b859fd06d3ec8ae01f2deaedac87a",
+    "parameter_csv": "bf790e145b53d198f947a252c6681667a242a80f372ec97ec9eba27548548846",
+    "prediction_csv": "a3ea65c726742e5e5afe9c76a326d36131f41c97346f0b3693ccea0a89be68ac"
+  },
+  "metadata_gaps": [],
+  "parameter_csv": "evidence_pack_tier2_steady/03_data/physical_acquisition_retained_parameters.csv",
+  "policy_summary": {
+    "id_cases": 100,
+    "id_served_fraction": 0.9,
+    "ood_cases": 202,
+    "ood_routed_fraction": 1.0,
+    "policy": "explicit_then_learned_score",
+    "routed_cases": 212,
+    "score_name": "band_width_mean_norm_90",
+    "selected_pools": "id_test,ood_fresh,ood_test",
+    "served_cases": 90,
+    "served_coverage_90": 0.9095477796355599,
+    "threshold": 0.5604707896709443,
+    "total_cases": 302
+  },
+  "prediction_csv": "evidence_pack_tier2_steady/04_predictions/tier2_physical_operator/prediction_index.csv",
+  "project_id": "pl-wp-002-public-sample",
+  "status": "Conditionally qualified",
+  "telemetry_gaps": [],
+  "warnings": []
+}
