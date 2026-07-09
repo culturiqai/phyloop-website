@@ -370,6 +370,25 @@ section{ position:relative; }
 .report-frame{ width:100%; height:min(760px,calc(100vh - 170px)); min-height:620px;
   border:0; display:block; background:#fff;
   box-shadow:0 24px 70px rgba(0,0,0,.32); }
+.report-mobile-card{ display:none; background:#f8fbff; color:var(--deep);
+  padding:24px; box-shadow:0 24px 70px rgba(0,0,0,.28); }
+.report-mobile-card h3{ font-family:"Space Grotesk", sans-serif; font-size:28px;
+  line-height:1.08; font-weight:500; margin:10px 0 18px; color:var(--ink); }
+.decision-badge{ display:inline-flex; border:1px solid #e28a08; color:#9a5a03;
+  padding:7px 10px; font-family:"IBM Plex Mono", monospace; font-size:10px;
+  letter-spacing:.12em; text-transform:uppercase; background:#fff8ed; }
+.report-mobile-metrics{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
+  margin:20px 0; }
+.report-mobile-metrics div{ background:#fff; padding:12px 10px; }
+.report-mobile-metrics b{ display:block; font-family:"Space Grotesk", sans-serif;
+  font-size:22px; line-height:1; color:var(--ink); }
+.report-mobile-metrics span{ display:block; margin-top:8px; font-family:"IBM Plex Mono", monospace;
+  font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.report-mobile-card p{ margin:0; color:var(--muted); font-size:14px; line-height:1.55; }
+.report-mobile-actions{ display:grid; gap:10px; margin-top:20px; }
+.report-mobile-actions a{ font-family:"IBM Plex Mono", monospace; font-size:12px; letter-spacing:.04em;
+  text-align:center; padding:12px 13px; background:var(--blue); color:#fff; }
+.report-mobile-actions a.secondary{ background:#fff; color:var(--blue); border:1px solid var(--line); }
 
 /* =================================================================
    AUDIT BOUNDARY
@@ -645,6 +664,11 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   .report-panel{ justify-self:start; max-width:none; }
   .report-actions{ justify-content:flex-start; }
 }
+@media (max-width:760px){
+  .report-toolbar,
+  .report-frame{ display:none; }
+  .report-mobile-card{ display:block; }
+}
 @media (max-width:560px){
   .wrap{ padding:0 20px; }
   .sec-pad{ padding:68px 0; }
@@ -686,7 +710,8 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
   .report-toolbar{ align-items:flex-start; flex-direction:column; }
   .report-actions{ flex-direction:column; align-items:stretch; width:100%; }
   .report-actions a{ text-align:center; }
-  .report-frame{ height:620px; min-height:0; }
+  .report-mobile-card{ padding:22px; }
+  .report-mobile-metrics{ grid-template-columns:1fr; }
   .boundary-lead h2{ font-size:30px; }
   .boundary-lead .lead{ font-size:15.5px; }
   .claim-ledger li{ padding:18px 0 18px 42px; }
@@ -946,6 +971,21 @@ footer{ background:#020c24; color:var(--cream-dim); padding:44px 0; border-top:1
         </div>
       </div>
       <iframe class="report-frame" src="sample-audit/qualification_report.pdf" title="Embedded sample surrogate qualification report PDF" loading="lazy"></iframe>
+      <div class="report-mobile-card" aria-label="Sample audit report summary">
+        <span class="evidence-k">Sample audit report</span>
+        <h3>Steady thermal-fluid surrogate audit</h3>
+        <span class="decision-badge">Conditionally qualified</span>
+        <div class="report-mobile-metrics">
+          <div><b>0.90</b><span>ID served</span></div>
+          <div><b>0.9095</b><span>Coverage 90</span></div>
+          <div><b>222</b><span>Solver routed</span></div>
+        </div>
+        <p>Open the full report when you want the detailed evidence, limitations, runtime gate, and backfill recommendations.</p>
+        <div class="report-mobile-actions">
+          <a href="sample-audit/qualification_report.pdf" target="_blank" rel="noopener">Open report PDF →</a>
+          <a class="secondary" href="sample-audit/case_decisions.csv" download>Download case CSV</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
